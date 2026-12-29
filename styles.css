@@ -28,6 +28,8 @@
   --tab-label: #504d50;
   --tab-active-weight: 400;
   --panel: #f9f8f7;
+  --avatar-bg: #dae1fc;
+  --avatar-text: #486af1;
   --header-link: #5f5f5f;
   --tabbar-height: 69px;
 }
@@ -54,6 +56,8 @@
     --tab-label: #94a1aa;
     --tab-active-weight: 600;
     --panel: #15191c;
+    --avatar-bg: #0f183d;
+    --avatar-text: #6584ff;
     --header-link: #94a1aa;
   }
 }
@@ -258,6 +262,16 @@ a[aria-disabled="true"] { cursor: default; }
   height: 52px;
   border-radius: 67px;
   object-fit: cover;
+}
+.avatar--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--avatar-bg);
+  color: var(--avatar-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
 }
 .card-name { font-size: 16px; font-weight: 700; line-height: 24px; color: var(--heading); }
 .card-title { font-size: 12px; line-height: 1.25; color: var(--card-muted); }

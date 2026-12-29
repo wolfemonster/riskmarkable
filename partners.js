@@ -1,0 +1,106 @@
+// Risk partners shown on the search home.
+//
+// The first two come from the Figma design. Everyone after them is MADE-UP TEST DATA:
+// invented names, employers and rates, there to fill the page while the product is built.
+//
+// Row: [name, title, company, years, experience, [tag, tag], hourly rate, industry, badge]
+//   industry: "hospitality" | "product" | "consumer" | "aviation" | "" (shown under Global only)
+//   badge:    "demand" | "new" | ""
+
+const DESIGN_PARTNERS = [
+  {
+    name: "Chris de Wolfe",
+    title: "Global Director of Risk Management",
+    company: "Mars, Inc.",
+    blurb: "28 years in Insurance and Risk Management for Global Markets",
+    tags: ["Risk Management", "Consumer Market"],
+    rate: 200,
+    industry: "consumer",
+    badge: "demand",
+    photo: "assets/avatar-chris.png",
+  },
+  {
+    name: "Brian Wobensmith",
+    title: "Financial Advisor",
+    company: "Financial Growth Partners",
+    blurb: "3 years in Insurance Finance, ready to learn quickly on new projects",
+    tags: ["Finance", "Insurance Sales"],
+    rate: 50,
+    industry: "",
+    badge: "new",
+    photo: "assets/avatar-brian.png",
+  },
+];
+
+const TEST_ROWS = [
+  ["Amara Okafor", "VP of Guest Safety", "Harbor & Vine Hotels", 19, "Hotel Safety and Liability Programs", ["Safety", "Liability"], 165, "hospitality", "demand"],
+  ["Liam Castellanos", "Risk Analyst", "Saffron Stay Group", 2, "Hospitality Claims and Incident Reporting", ["Claims", "Reporting"], 55, "hospitality", "new"],
+  ["Priya Raman", "Director of Business Continuity", "Larkspur Resorts", 14, "Continuity Planning for Resort Operators", ["Continuity", "Crisis Planning"], 150, "hospitality", ""],
+  ["Jonas Lindqvist", "Head of Food Safety Risk", "Copperline Dining", 11, "Food Safety and Restaurant Compliance", ["Food Safety", "Compliance"], 120, "hospitality", ""],
+  ["Mei-Ling Zhou", "Senior Insurance Manager", "Harbor & Vine Hotels", 16, "Property Insurance for Hotel Portfolios", ["Insurance", "Property"], 140, "hospitality", ""],
+  ["Tobias Hartmann", "Event Risk Consultant", "Saffron Stay Group", 8, "Event and Venue Risk Assessments", ["Events", "Risk Analysis"], 95, "hospitality", ""],
+  ["Farah Siddiqui", "Compliance Lead", "Larkspur Resorts", 9, "Licensing and Regulatory Compliance", ["Compliance", "Licensing"], 105, "hospitality", ""],
+  ["Declan O'Rourke", "Regional Risk Manager", "Copperline Dining", 21, "Multi-Site Risk for Restaurant Groups", ["Risk Management", "Operations"], 175, "hospitality", "demand"],
+  ["Yuki Tanabe", "Claims Specialist", "Harbor & Vine Hotels", 5, "Guest Injury and Property Claims", ["Claims", "Liability"], 70, "hospitality", ""],
+  ["Camila Restrepo", "Crisis Response Advisor", "Larkspur Resorts", 13, "Crisis Response for Travel and Leisure", ["Crisis Planning", "Travel"], 135, "hospitality", ""],
+  ["Kwame Mensah", "Workplace Safety Manager", "Saffron Stay Group", 7, "Staff Safety and Workers' Compensation", ["Safety", "Workers' Comp"], 85, "hospitality", ""],
+  ["Ingrid Solberg", "Insurance Program Director", "Copperline Dining", 24, "Insurance Programs for Franchise Brands", ["Insurance", "Franchise"], 210, "hospitality", ""],
+
+  ["Rafael Monteiro", "Head of Product Safety", "Tallgrass Devices", 17, "Product Safety and Recall Readiness", ["Product Safety", "Recalls"], 180, "product", "demand"],
+  ["Hannah Whitlock", "Quality Risk Engineer", "Fernhill Labs", 3, "Quality Risk for Hardware Launches", ["Quality", "Hardware"], 60, "product", "new"],
+  ["Arjun Malhotra", "Supply Chain Risk Director", "Quillon Home", 15, "Supplier Risk and Sourcing Resilience", ["Supply Chain", "Sourcing"], 160, "product", ""],
+  ["Sofia Marchetti", "Regulatory Affairs Manager", "Brassworks Tools", 12, "Product Certification and Regulation", ["Compliance", "Certification"], 130, "product", ""],
+  ["Malik Jefferson", "Product Liability Counsel", "Tallgrass Devices", 20, "Product Liability and Warranty Exposure", ["Liability", "Warranty"], 240, "product", ""],
+  ["Elena Petrova", "Cyber Risk Lead", "Fernhill Labs", 10, "Security Risk for Connected Products", ["Cyber Risk", "IoT"], 170, "product", "demand"],
+  ["Noah Bergström", "Manufacturing Risk Analyst", "Quillon Home", 4, "Factory Audits and Process Risk", ["Audit", "Manufacturing"], 65, "product", ""],
+  ["Thandiwe Nkosi", "Director of Risk Engineering", "Brassworks Tools", 18, "Risk Engineering for Industrial Tools", ["Risk Engineering", "Safety"], 190, "product", ""],
+  ["Mateo Vargas", "Insurance Manager", "Tallgrass Devices", 9, "Product Insurance and Coverage Reviews", ["Insurance", "Coverage"], 110, "product", ""],
+  ["Aisha Rahimi", "Recall Program Manager", "Fernhill Labs", 11, "Recall Planning and Customer Notices", ["Recalls", "Crisis Planning"], 125, "product", ""],
+  ["Callum Fraser", "Launch Risk Consultant", "Quillon Home", 6, "Launch Readiness and Risk Reviews", ["Risk Analysis", "Launch"], 90, "product", ""],
+  ["Leilani Kahale", "Sustainability Risk Advisor", "Brassworks Tools", 8, "Materials and Environmental Risk", ["Environmental", "Materials"], 100, "product", ""],
+  ["Viktor Novak", "Chief Risk Officer", "Tallgrass Devices", 27, "Enterprise Risk for Product Companies", ["Enterprise Risk", "Strategy"], 320, "product", ""],
+
+  ["Naomi Adeyemi", "Director of Retail Risk", "Brightcart", 16, "Retail Loss Prevention and Insurance", ["Loss Prevention", "Insurance"], 155, "consumer", "demand"],
+  ["Henrik Dahl", "Fraud Risk Analyst", "Pebble Lane Retail", 2, "Payment Fraud and Chargeback Analysis", ["Fraud", "Payments"], 50, "consumer", "new"],
+  ["Rosa Delgado", "Food Safety Risk Manager", "Alder & Oak Foods", 13, "Food Safety for Packaged Goods", ["Food Safety", "Compliance"], 135, "consumer", ""],
+  ["Samir Haddad", "Head of Brand Protection", "Juniper Goods", 19, "Brand and Reputation Risk Programs", ["Reputation", "Brand"], 200, "consumer", ""],
+  ["Chloe Beaumont", "Consumer Privacy Lead", "Brightcart", 9, "Privacy Risk for Online Retailers", ["Privacy", "Compliance"], 145, "consumer", ""],
+  ["Daniel Achterberg", "Supply Chain Risk Manager", "Alder & Oak Foods", 12, "Supplier and Logistics Risk for Grocery", ["Supply Chain", "Logistics"], 125, "consumer", ""],
+  ["Zainab Bello", "Claims Manager", "Pebble Lane Retail", 7, "Customer Injury and Store Claims", ["Claims", "Liability"], 80, "consumer", ""],
+  ["Owen Gallagher", "Regional Insurance Advisor", "Juniper Goods", 22, "Insurance Programs for Retail Chains", ["Insurance", "Retail"], 185, "consumer", "demand"],
+  ["Lucia Ferrante", "Product Compliance Specialist", "Brightcart", 5, "Labeling and Marketplace Compliance", ["Compliance", "Labeling"], 75, "consumer", ""],
+  ["Tariq Mansour", "Business Continuity Manager", "Alder & Oak Foods", 14, "Continuity Planning for Food Brands", ["Continuity", "Crisis Planning"], 140, "consumer", ""],
+  ["Freya Lindahl", "E-commerce Risk Consultant", "Pebble Lane Retail", 6, "Marketplace and Fulfillment Risk", ["E-commerce", "Risk Analysis"], 95, "consumer", ""],
+  ["Marcus Ellery", "VP of Enterprise Risk", "Juniper Goods", 25, "Enterprise Risk for Consumer Brands", ["Enterprise Risk", "Strategy"], 290, "consumer", ""],
+  ["Anjali Deshmukh", "Credit Risk Analyst", "Brightcart", 1, "Consumer Credit and Returns Risk", ["Credit Risk", "Finance"], 45, "consumer", "new"],
+
+  ["Pieter van Rooyen", "Director of Aviation Safety", "Kestrel Air", 23, "Airline Safety Management Systems", ["Aviation Safety", "Audit"], 260, "aviation", "demand"],
+  ["Gabriela Souza", "Aviation Insurance Broker", "Meridian Jet Services", 15, "Hull and Liability Cover for Operators", ["Insurance", "Liability"], 195, "aviation", ""],
+  ["Idris Bakare", "Ground Operations Risk Lead", "Altura Airports", 10, "Ramp and Ground Handling Risk", ["Ground Ops", "Safety"], 130, "aviation", ""],
+  ["Margot Lefèvre", "Regulatory Compliance Manager", "Skyfield Cargo", 12, "Air Cargo Regulation and Audits", ["Compliance", "Cargo"], 150, "aviation", ""],
+  ["Ethan Kowalczyk", "Safety Data Analyst", "Kestrel Air", 3, "Incident Data and Safety Reporting", ["Reporting", "Risk Analysis"], 65, "aviation", "new"],
+  ["Nia Thompson-Reyes", "Head of Airport Resilience", "Altura Airports", 18, "Continuity Planning for Airports", ["Continuity", "Crisis Planning"], 215, "aviation", ""],
+  ["Kenji Morimoto", "Maintenance Risk Engineer", "Meridian Jet Services", 14, "Maintenance and Airworthiness Risk", ["Maintenance", "Engineering"], 170, "aviation", ""],
+  ["Beatriz Calderón", "Dangerous Goods Specialist", "Skyfield Cargo", 9, "Dangerous Goods Handling and Training", ["Dangerous Goods", "Training"], 115, "aviation", ""],
+  ["Oskar Wennberg", "Chief Risk Officer", "Kestrel Air", 30, "Enterprise Risk for Regional Airlines", ["Enterprise Risk", "Strategy"], 350, "aviation", "demand"],
+  ["Salma Idrissi", "Aviation Claims Adjuster", "Meridian Jet Services", 7, "Aircraft Damage and Passenger Claims", ["Claims", "Insurance"], 100, "aviation", ""],
+  ["Darius Whitfield", "Security Risk Advisor", "Altura Airports", 16, "Airport Security and Threat Reviews", ["Security", "Threat Analysis"], 180, "aviation", ""],
+  ["Imogen Hale", "Fleet Insurance Analyst", "Skyfield Cargo", 4, "Fleet Cover and Renewal Analysis", ["Insurance", "Fleet"], 75, "aviation", ""],
+];
+
+const TEST_PARTNERS = TEST_ROWS.map(
+  ([name, title, company, years, experience, tags, rate, industry, badge]) => ({
+    name,
+    title,
+    company,
+    blurb: `${years} ${years === 1 ? "year" : "years"} in ${experience}`,
+    tags,
+    rate,
+    industry,
+    badge,
+    photo: "",
+    test: true,
+  })
+);
+
+const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS];

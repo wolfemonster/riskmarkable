@@ -61,7 +61,7 @@
       <section class="industries" aria-labelledby="industries-title">
         <h2 id="industries-title">Discovery by industry</h2>
         <ul class="chips">
-          <li><button class="chip" type="button" aria-pressed="true">
+          <li><button class="chip" type="button" data-industry="global" aria-pressed="true">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -69,7 +69,7 @@
             </span>
             <span class="chip-label">Global</span>
           </button></li>
-          <li><button class="chip" type="button" aria-pressed="false">
+          <li><button class="chip" type="button" data-industry="hospitality" aria-pressed="false">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -77,7 +77,7 @@
             </span>
             <span class="chip-label">Hospitality</span>
           </button></li>
-          <li><button class="chip" type="button" aria-pressed="false">
+          <li><button class="chip" type="button" data-industry="product" aria-pressed="false">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -85,7 +85,7 @@
             </span>
             <span class="chip-label">Product</span>
           </button></li>
-          <li><button class="chip" type="button" aria-pressed="false">
+          <li><button class="chip" type="button" data-industry="consumer" aria-pressed="false">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -93,7 +93,7 @@
             </span>
             <span class="chip-label">Consumer</span>
           </button></li>
-          <li><button class="chip" type="button" aria-pressed="false">
+          <li><button class="chip" type="button" data-industry="aviation" aria-pressed="false">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -101,7 +101,7 @@
             </span>
             <span class="chip-label">Aviation</span>
           </button></li>
-          <li><button class="chip" type="button" aria-pressed="false">
+          <li><button class="chip" type="button" data-industry="global" aria-pressed="false">
             <span class="chip-circle">
               <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
               <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
@@ -115,70 +115,7 @@
 
     <section class="recommended" aria-labelledby="recommended-title">
       <h2 id="recommended-title">Recommended for you</h2>
-      <ul class="cards">
-        <li class="card-item">
-          <div class="badge badge--demand">
-            <img class="badge-icon" src="assets/fire.svg" alt="" width="15" height="17">
-            <span class="badge-text opsz-9">High demand</span>
-          </div>
-          <article class="card">
-            <header class="card-head">
-              <img class="avatar" src="assets/avatar-chris.png" alt="" width="40" height="52">
-              <h3 class="card-name">Chris de Wolfe</h3>
-              <p class="card-title">Global Director of Risk Management<br>@ Mars, Inc.</p>
-            </header>
-            <p class="card-blurb">28 years in Insurance and Risk Management for Global Markets</p>
-            <ul class="tags">
-              <li>Risk Management</li>
-              <li>Consumer Market</li>
-            </ul>
-            <picture class="divider">
-              <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
-              <img src="assets/divider-light.svg" alt="" width="259" height="1">
-            </picture>
-            <p class="card-rate">$200/hr</p>
-            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
-            <div class="card-actions">
-              <button class="contact" type="button">
-                <img src="assets/contact.svg" alt="" width="15" height="15">
-                <span>Contact</span>
-              </button>
-              <button class="fav" type="button" aria-pressed="false" aria-label="Favorite Chris de Wolfe"><span class="fav-icon"></span></button>
-            </div>
-          </article>
-        </li>
-        <li class="card-item">
-          <div class="badge badge--new">
-            <span class="badge-icon badge-icon--bolt"><img src="assets/bolt.svg" alt="" width="14" height="16"></span>
-            <span class="badge-text opsz-9">New to business</span>
-          </div>
-          <article class="card">
-            <header class="card-head">
-              <img class="avatar" src="assets/avatar-brian.png" alt="" width="40" height="52">
-              <h3 class="card-name">Brian Wobensmith</h3>
-              <p class="card-title">Financial Advisor<br>@ Financial Growth Partners</p>
-            </header>
-            <p class="card-blurb">3 years in Insurance Finance, ready to learn quickly on new projects</p>
-            <ul class="tags">
-              <li>Finance</li>
-              <li>Insurance Sales</li>
-            </ul>
-            <picture class="divider">
-              <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
-              <img src="assets/divider-light.svg" alt="" width="259" height="1">
-            </picture>
-            <p class="card-rate">$50/hr</p>
-            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
-            <div class="card-actions">
-              <button class="contact" type="button">
-                <img src="assets/contact.svg" alt="" width="15" height="15">
-                <span>Contact</span>
-              </button>
-              <button class="fav" type="button" aria-pressed="false" aria-label="Favorite Brian Wobensmith"><span class="fav-icon"></span></button>
-            </div>
-          </article>
-        </li>
-      </ul>
+      <ul class="cards"></ul>
       <p class="no-results" hidden>No matches</p>
     </section>
   </main>
@@ -210,6 +147,43 @@
     </a>
   </nav>
 
+  <template id="card-template">
+    <li class="card-item">
+      <div class="badge badge--demand" data-badge="demand">
+        <img class="badge-icon" src="assets/fire.svg" alt="" width="15" height="17">
+        <span class="badge-text opsz-9">High demand</span>
+      </div>
+      <div class="badge badge--new" data-badge="new">
+        <span class="badge-icon badge-icon--bolt"><img src="assets/bolt.svg" alt="" width="14" height="16"></span>
+        <span class="badge-text opsz-9">New to business</span>
+      </div>
+      <article class="card">
+        <header class="card-head">
+          <img class="avatar" alt="" width="40" height="52">
+          <span class="avatar avatar--initials" aria-hidden="true"></span>
+          <h3 class="card-name"></h3>
+          <p class="card-title"><span class="card-role"></span><br><span class="card-company"></span></p>
+        </header>
+        <p class="card-blurb"></p>
+        <ul class="tags"></ul>
+        <picture class="divider">
+          <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
+          <img src="assets/divider-light.svg" alt="" width="259" height="1">
+        </picture>
+        <p class="card-rate"></p>
+        <p class="card-terms">Hourly | Retainer | Project Contracts</p>
+        <div class="card-actions">
+          <button class="contact" type="button">
+            <img src="assets/contact.svg" alt="" width="15" height="15">
+            <span>Contact</span>
+          </button>
+          <button class="fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
+        </div>
+      </article>
+    </li>
+  </template>
+
+  <script src="partners.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
