@@ -17,7 +17,7 @@ Then open <http://localhost:8765>.
 The Figma file "Frisk":
 
 - **Phones** follow the two "Designs" frames (light and dark). The page picks light or dark from the system setting.
-- **Desktop** (1100px and wider) borrows the Riskmarkable header, the left sidebar and the rounded results panel from the desktop frames on the "References" page.
+- **Tablet and desktop** (768px and wider) borrow the Riskmarkable header, the left sidebar and the rounded results panel from the desktop frames on the "References" page.
 
 Icons and photos in `assets/` are exported from that file.
 

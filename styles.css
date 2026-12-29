@@ -325,16 +325,16 @@ a[aria-disabled="true"] { cursor: default; }
 .tab-label { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--tab-label); }
 .tab[aria-current="page"] .tab-label { color: var(--accent); font-weight: var(--tab-active-weight); }
 
-/* ---------- Desktop layout (from the "References" desktop frames) ---------- */
+/* ---------- Tablet and desktop layout (from the "References" desktop frames) ---------- */
 
-@media (min-width: 1100px) {
+@media (min-width: 768px) {
   .tabbar { display: none; }
 
   .site-header {
     display: flex;
     align-items: center;
     height: 88px;
-    padding: 0 20px 0 clamp(32px, 8.33vw, 120px);
+    padding: 0 20px 0 clamp(24px, calc(20.5vw - 175px), 120px);
   }
 
   .logo { position: relative; flex: none; width: 198px; height: 32px; }
@@ -365,7 +365,7 @@ a[aria-disabled="true"] { cursor: default; }
     color: var(--heading);
   }
 
-  .site-nav { display: flex; align-items: center; gap: 40px; margin-left: 43px; }
+  .site-nav { display: none; align-items: center; gap: 40px; margin-left: 43px; }
   .site-nav a { display: flex; align-items: center; gap: 8px; color: var(--header-link); white-space: nowrap; }
 
   .cta {
@@ -382,11 +382,11 @@ a[aria-disabled="true"] { cursor: default; }
 
   .app {
     display: grid;
-    grid-template-columns: 331px minmax(0, 1fr);
-    column-gap: 29px;
+    grid-template-columns: clamp(260px, 30vw, 331px) minmax(0, 1fr);
+    column-gap: clamp(20px, 2.6vw, 29px);
     align-items: start;
     min-height: calc(100vh - 88px);
-    padding: 23px 0 0 32px;
+    padding: 23px 0 0 clamp(24px, 2.9vw, 32px);
   }
 
   .sidebar { display: block; }
@@ -397,7 +397,7 @@ a[aria-disabled="true"] { cursor: default; }
 
   .recommended {
     min-height: calc(100vh - 111px);
-    padding: 65px 60px 60px;
+    padding: clamp(40px, 5.5vw, 65px) clamp(28px, 4.2vw, 60px) 60px;
     border-radius: 43px 0 0 0;
     background: var(--panel);
   }
@@ -411,4 +411,9 @@ a[aria-disabled="true"] { cursor: default; }
     overflow: visible;
   }
   .no-results { margin: 24px 0 0; }
+}
+
+/* The header links need the full desktop width. */
+@media (min-width: 1100px) {
+  .site-nav { display: flex; }
 }
