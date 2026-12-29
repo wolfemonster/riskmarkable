@@ -23,25 +23,14 @@
       <span class="logo-arrow"><span class="logo-arrow-turn"><span class="logo-arrow-box"><img src="assets/logo-arrow.svg" alt=""></span></span></span>
       <span class="logo-word">Riskmarkable</span>
     </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="#search" data-focus-search>
-        <img src="assets/header-search.svg" alt="" width="20" height="20">
-        <span>Search for a risk partner</span>
-      </a>
-      <a aria-disabled="true">
-        <img src="assets/header-briefcase.svg" alt="" width="22" height="22">
-        <span>Become a risk partner</span>
-      </a>
-      <a aria-disabled="true">
-        <img src="assets/header-info.svg" alt="" width="20" height="20">
-        <span>About</span>
-      </a>
-    </nav>
-    <a class="cta" aria-disabled="true">Sign up / Sign in</a>
+    <a class="header-link" aria-disabled="true">Become a risk partner</a>
+    <span class="menu" role="img" aria-label="Menu and account">
+      <span class="icon" style="--icon:url(assets/desk-menu.svg);--s:20px"></span>
+      <span class="menu-user"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:18px"></span></span>
+    </span>
   </header>
 
   <main class="app">
-    <div class="sidebar">
       <div class="location">
         <span class="location-label opsz-9">Location</span>
         <button class="location-value" type="button">
@@ -54,8 +43,11 @@
       </div>
 
       <label class="search">
-        <img src="assets/search-field.svg" alt="" width="24" height="24">
+        <img class="search-glass" src="assets/search-field.svg" alt="" width="24" height="24">
         <input class="opsz-9" id="search" type="search" placeholder="Search for Risk Mitigaters" aria-label="Search for Risk Mitigaters" autocomplete="off">
+        <span class="search-go" aria-hidden="true">
+          <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
+        </span>
       </label>
 
       <section class="industries" aria-labelledby="industries-title">
@@ -111,11 +103,73 @@
           </button></li>
         </ul>
       </section>
-    </div>
+
+      <!-- Desktop filter column (hidden on phones) -->
+      <aside class="filters" aria-label="Filters">
+        <section aria-labelledby="services-title">
+          <h2 id="services-title">What services are you looking for?</h2>
+          <ul class="services">
+          <li><button class="service" type="button" data-service="consulting" aria-pressed="false">
+            <span class="icon" style="--icon:url(assets/service-consulting.svg);--s:24px"></span>
+            <span>Risk Consulting</span>
+          </button></li>
+          <li><button class="service" type="button" data-service="asset" aria-pressed="false">
+            <span class="icon" style="--icon:url(assets/service-asset.svg);--s:24px"></span>
+            <span>Asset Protection</span>
+          </button></li>
+          <li><button class="service" type="button" data-service="compliance" aria-pressed="false">
+            <span class="icon" style="--icon:url(assets/service-compliance.svg);--s:24px"></span>
+            <span>Regulation Compliance</span>
+          </button></li>
+          <li><button class="service" type="button" data-service="mitigation" aria-pressed="false">
+            <span class="icon" style="--icon:url(assets/service-mitigation.svg);--s:24px"></span>
+            <span>Mitigation Planning</span>
+          </button></li>
+          <li><button class="service" type="button" data-service="insurance" aria-pressed="false">
+            <span class="icon" style="--icon:url(assets/service-insurance.svg);--s:24px"></span>
+            <span>Insurance</span>
+          </button></li>
+          </ul>
+        </section>
+        <section aria-labelledby="project-title">
+          <h2 id="project-title">Tell us about your project</h2>
+          <ul class="fields">
+          <li class="field field--select">
+            <span class="field-label"><span class="icon" style="--icon:url(assets/desk-globe.svg);--s:20px;--box:20px"></span>Industry</span>
+            <span class="field-value" id="industry-value">Any industry</span>
+            <select id="industry-select" aria-label="Industry">
+              <option value="global">Any industry</option>
+              <option value="hospitality">Hospitality</option>
+              <option value="product">Product</option>
+              <option value="consumer">Consumer</option>
+              <option value="aviation">Aviation</option>
+            </select>
+          </li>
+          <li class="field">
+            <span class="field-label"><span class="icon" style="--icon:url(assets/desk-phone.svg);--s:16px;--box:20px"></span>Engagement type</span>
+            <span class="field-value">All types</span>
+          </li>
+          <li class="field">
+            <span class="field-label"><span class="icon" style="--icon:url(assets/desk-users.svg);--s:20px;--box:20px"></span>Company size</span>
+            <span class="field-value">All sizes</span>
+          </li>
+          <li class="field">
+            <span class="field-label"><span class="icon" style="--icon:url(assets/desk-calendar.svg);--s:20px;--box:20px"></span>Start date</span>
+            <span class="field-value">Any dates</span>
+          </li>
+          <li class="field">
+            <span class="field-label"><span class="icon" style="--icon:url(assets/desk-pin.svg);--s:20px;--box:20px"></span>Location</span>
+            <span class="field-value">Anywhere</span>
+          </li>
+          </ul>
+        </section>
+      </aside>
 
     <section class="recommended" aria-labelledby="recommended-title">
-      <h2 id="recommended-title">Recommended for you</h2>
-      <ul class="cards"></ul>
+      <h2 id="recommended-title"><span class="phone-only">Recommended for you</span><span class="desk-only">Best match</span></h2>
+      <ul class="cards">
+        <li class="cards-break" hidden><h2>All recommendations</h2></li>
+      </ul>
       <p class="no-results" hidden>No matches</p>
     </section>
   </main>
@@ -163,21 +217,28 @@
           <span class="avatar avatar--initials" aria-hidden="true"></span>
           <h3 class="card-name"></h3>
           <p class="card-title"><span class="card-role"></span><br><span class="card-company"></span></p>
+          <p class="card-fact card-years"><span class="icon" style="--icon:url(assets/desk-star.svg);--s:16px"></span><span></span></p>
+          <p class="card-fact card-location"><span class="icon" style="--icon:url(assets/desk-pin-small.svg);--s:16px"></span><span></span></p>
         </header>
         <p class="card-blurb"></p>
+        <p class="card-spec">Industries &amp; Specialties</p>
         <ul class="tags"></ul>
         <picture class="divider">
           <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
           <img src="assets/divider-light.svg" alt="" width="259" height="1">
         </picture>
-        <p class="card-rate"></p>
-        <p class="card-terms">Hourly | Retainer | Project Contracts</p>
-        <div class="card-actions">
-          <button class="contact" type="button">
-            <img src="assets/contact.svg" alt="" width="15" height="15">
-            <span>Contact</span>
-          </button>
-          <button class="fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
+        <div class="card-foot">
+          <div class="card-price">
+            <p class="card-rate"></p>
+            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
+          </div>
+          <div class="card-actions">
+            <button class="contact" type="button">
+              <img src="assets/contact.svg" alt="" width="15" height="15">
+              <span>Contact</span>
+            </button>
+            <button class="fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
+          </div>
         </div>
       </article>
     </li>

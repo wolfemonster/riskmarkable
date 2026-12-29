@@ -17,10 +17,12 @@ Then open <http://localhost:8765>.
 The Figma file "Frisk":
 
 - **Phones** follow the two "Designs" frames (light and dark). The page picks light or dark from the system setting.
-- **Tablet and desktop** (768px and wider) borrow the Riskmarkable header, the left sidebar and the rounded results panel from the desktop frames on the "References" page.
+- **Tablet and desktop** (768px and wider) take their structure from the desktop wireframes ("Search 3" in the wireframe section: search bar on top, service and project filters on the left, "Best match" and "All recommendations" cards on the right) and their look from the phone design. The Riskmarkable logo comes from the "References" page.
 
 Icons and photos in `assets/` are exported from that file.
 
 ## Not built yet
 
-Favorites, Contracts, Messages, Profile, "Become a risk partner", "About", "Sign up / Sign in" and the Contact button have no destination: the design has no screens for them.
+Favorites, Contracts, Messages, Profile, "Become a risk partner", the header menu and the Contact button have no destination: the design has no screens for them. On desktop, only the search bar, the service chips and the Industry field filter the list; Engagement type, Company size, Start date and Location are placeholders. The wireframes' list view with the filter bar and sort ("Search 4") is not built.
+
+Everyone in `partners.js` after the first two entries is made-up test data.

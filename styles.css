@@ -1,6 +1,8 @@
 /* Riskmarkable — search home.
    Phone layout follows the Figma "Designs" frames (402px wide, light + dark).
-   Desktop layout borrows the header, sidebar and results panel from "References". */
+   Tablet and desktop take their structure from the Figma desktop wireframes ("Search 3":
+   a centred search bar, a filter column on the left, a grid of partner cards) and their
+   look from the phone design: filled fields, the blue accent, tinted tags, the same cards. */
 
 :root {
   --bg: #ffffff;
@@ -27,10 +29,9 @@
   --tabbar: #ffffff;
   --tab-label: #504d50;
   --tab-active-weight: 400;
-  --panel: #f9f8f7;
   --avatar-bg: #dae1fc;
   --avatar-text: #486af1;
-  --header-link: #5f5f5f;
+  --divider: #d0d0d0;
   --tabbar-height: 69px;
 }
 
@@ -55,10 +56,9 @@
     --tabbar: #222629;
     --tab-label: #94a1aa;
     --tab-active-weight: 600;
-    --panel: #15191c;
     --avatar-bg: #0f183d;
     --avatar-text: #6584ff;
-    --header-link: #94a1aa;
+    --divider: #d0d0d0;
   }
 }
 
@@ -91,13 +91,28 @@ a[aria-disabled="true"] { cursor: default; }
 
 /* ---------- Phone layout (as designed) ---------- */
 
-.site-header { display: none; }
+.site-header,
+.filters,
+.search-go,
+.desk-only,
+.cards-break,
+.card-fact,
+.card-spec { display: none; }
+
+/* An SVG from assets/ drawn in the current text colour, at its own size. */
+.icon {
+  flex: none;
+  display: block;
+  width: var(--box, var(--s));
+  height: var(--box, var(--s));
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / var(--s) var(--s) no-repeat;
+  mask: var(--icon) center / var(--s) var(--s) no-repeat;
+}
 
 .app {
   padding-bottom: calc(33px + var(--tabbar-height) + env(safe-area-inset-bottom));
 }
-
-.sidebar { display: contents; }
 
 .location {
   display: flex;
@@ -339,16 +354,27 @@ a[aria-disabled="true"] { cursor: default; }
 .tab-label { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--tab-label); }
 .tab[aria-current="page"] .tab-label { color: var(--accent); font-weight: var(--tab-active-weight); }
 
-/* ---------- Tablet and desktop layout (from the "References" desktop frames) ---------- */
+/* ---------- Tablet and desktop layout ---------- */
 
 @media (min-width: 768px) {
-  .tabbar { display: none; }
+  .tabbar,
+  .location,
+  .industries,
+  .phone-only,
+  .search-glass,
+  .card-blurb,
+  .divider,
+  .card-title br,
+  .card-company { display: none; }
 
+  .desk-only { display: inline; }
+
+  /* Header */
   .site-header {
     display: flex;
     align-items: center;
-    height: 88px;
-    padding: 0 20px 0 clamp(24px, calc(20.5vw - 175px), 120px);
+    height: 82px;
+    padding: 0 clamp(32px, 7.57vw, 109px) 0 clamp(32px, 7.43vw, 107px);
   }
 
   .logo { position: relative; flex: none; width: 198px; height: 32px; }
@@ -379,55 +405,220 @@ a[aria-disabled="true"] { cursor: default; }
     color: var(--heading);
   }
 
-  .site-nav { display: none; align-items: center; gap: 40px; margin-left: 43px; }
-  .site-nav a { display: flex; align-items: center; gap: 8px; color: var(--header-link); white-space: nowrap; }
-
-  .cta {
-    flex: none;
+  .header-link {
     margin-left: auto;
-    padding: 16px 24px;
-    border-radius: 70px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 21px;
+    white-space: nowrap;
+    color: var(--heading);
+  }
+  .menu {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    margin-left: 20px;
+    padding: 0 9px 0 14px;
+    border-radius: 24px;
+    background: var(--field);
+    color: var(--placeholder);
+  }
+  .menu-user {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
     background: var(--accent);
     color: #ffffff;
-    line-height: 20px;
-    white-space: nowrap;
-    text-transform: capitalize;
   }
 
+  /* Page grid: search across the top, filters left, partners right */
   .app {
     display: grid;
-    grid-template-columns: clamp(260px, 30vw, 331px) minmax(0, 1fr);
-    column-gap: clamp(20px, 2.6vw, 29px);
+    grid-template-columns: 307px minmax(0, 1fr);
+    column-gap: clamp(40px, 7.85vw, 113px);
     align-items: start;
-    min-height: calc(100vh - 88px);
-    padding: 23px 0 0 clamp(24px, 2.9vw, 32px);
+    padding: 0 32px 80px;
   }
 
-  .sidebar { display: block; }
-  .location { padding: 0; }
-  .search { margin: 14px 0 0; }
-  .industries h2 { margin: 30px 0 0; font-size: 20px; line-height: 30px; }
-  .chips { flex-wrap: wrap; row-gap: 20px; padding: 0; overflow: visible; }
-
-  .recommended {
-    min-height: calc(100vh - 111px);
-    padding: clamp(40px, 5.5vw, 65px) clamp(28px, 4.2vw, 60px) 60px;
-    border-radius: 43px 0 0 0;
-    background: var(--panel);
+  .search {
+    grid-column: 1 / -1;
+    justify-self: center;
+    gap: 16px;
+    width: min(849px, 100%);
+    height: 64px;
+    margin: 29px 0 54px;
+    padding: 0 8px 0 28px;
+    border-radius: 32px;
   }
-  .recommended h2 { margin: 0; font-size: 20px; line-height: 30px; }
+  .search input { font-size: 18px; }
+  .search-go {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Filter column */
+  .filters { display: block; }
+  .filters h2,
+  .recommended h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 30px;
+    white-space: nowrap;
+    color: var(--heading);
+  }
+  .filters section + section { margin-top: 32px; }
+
+  .services {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .service {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 45px;
+    padding: 0 18px 0 14px;
+    border-radius: 22.5px;
+    background: var(--field);
+    white-space: nowrap;
+    color: var(--chip-label);
+  }
+  .service .icon { color: var(--chip-icon); }
+  .service[aria-pressed="true"] {
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-weight: 500;
+  }
+  .service[aria-pressed="true"] .icon { color: var(--tag-text); }
+
+  .fields { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .field {
+    position: relative;
+    padding: 15px 20px 17px;
+    border-radius: 16px;
+    background: var(--field);
+  }
+  .field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 24px;
+    color: var(--location-label);
+    font-variation-settings: "opsz" 9;
+  }
+  .field-label .icon { color: var(--chip-icon); }
+  .field-value {
+    display: flex;
+    align-items: center;
+    margin-top: 2px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--location-value);
+  }
+  .field--select .field-value::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background-color: currentColor;
+    -webkit-mask: url(assets/chevron-down-light.svg) center / 24px 24px no-repeat;
+    mask: url(assets/chevron-down-light.svg) center / 24px 24px no-repeat;
+  }
+  .field select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  /* Partner cards: the phone card, widened, with the wireframe's years and location */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 291px);
-    gap: 16px;
-    margin-bottom: 0;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 421px), 421px));
+    gap: 8px 16px;
+    margin: 10px 0 0;
     padding: 0;
     overflow: visible;
   }
-  .no-results { margin: 24px 0 0; }
-}
+  .cards-break { display: block; grid-column: 1 / -1; margin-top: 24px; }
 
-/* The header links need the full desktop width. */
-@media (min-width: 1100px) {
-  .site-nav { display: flex; }
+  .card-item { width: auto; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px 20px 22px;
+    border-radius: 16px;
+  }
+  .card-head {
+    grid-template-columns: 91px minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 16px;
+    height: auto;
+  }
+  .avatar {
+    grid-row: 1 / span 4;
+    width: 91px;
+    height: 118px;
+    border-radius: 123px;
+  }
+  .avatar--initials { font-size: 28px; }
+  .card-name { font-size: 20px; line-height: 30px; }
+  .card-title { margin-top: 4px; font-size: 16px; line-height: 20px; }
+  .card-fact {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    align-self: start;
+    line-height: 24px;
+  }
+  .card-fact .icon { color: var(--accent); }
+  .card-years { margin-top: 9px; }
+  .card-location { margin-top: 6px; }
+
+  .card-spec {
+    display: block;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--card-muted);
+  }
+  .tags { flex-wrap: wrap; gap: 6px; margin: 8px 0 18px; }
+  .tags li { height: 22px; padding: 0 7px; font-size: 13px; line-height: 22px; }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 12px;
+    /* the phone card's dashed divider, drawn to any width */
+    background: repeating-linear-gradient(90deg, var(--divider) 0 4.05px, transparent 4.05px 8.1px) top / 100% 1px no-repeat;
+  }
+  .card-price { min-width: 0; }
+  .card-rate { margin: 0 0 0 -1px; }
+  .card-actions { flex: none; gap: 16px; margin-top: 0; }
+  .contact { width: 124px; }
+
+  .no-results { margin: 24px 0 0; }
 }

@@ -3,6 +3,8 @@
 // The first two come from the Figma design. Everyone after them is MADE-UP TEST DATA:
 // invented names, employers and rates, there to fill the page while the product is built.
 //
+// Phones show the blurb, rate and badge; desktop shows years, location and specialties.
+//
 // Row: [name, title, company, years, experience, [tag, tag], hourly rate, industry, badge]
 //   industry: "hospitality" | "product" | "consumer" | "aviation" | "" (shown under Global only)
 //   badge:    "demand" | "new" | ""
@@ -12,6 +14,8 @@ const DESIGN_PARTNERS = [
     name: "Chris de Wolfe",
     title: "Global Director of Risk Management",
     company: "Mars, Inc.",
+    years: 28,
+    location: "Great Falls, VA 22182, USA",
     blurb: "28 years in Insurance and Risk Management for Global Markets",
     tags: ["Risk Management", "Consumer Market"],
     rate: 200,
@@ -23,6 +27,8 @@ const DESIGN_PARTNERS = [
     name: "Brian Wobensmith",
     title: "Financial Advisor",
     company: "Financial Growth Partners",
+    years: 3,
+    location: "",
     blurb: "3 years in Insurance Finance, ready to learn quickly on new projects",
     tags: ["Finance", "Insurance Sales"],
     rate: 50,
@@ -88,11 +94,22 @@ const TEST_ROWS = [
   ["Imogen Hale", "Fleet Insurance Analyst", "Skyfield Cargo", 4, "Fleet Cover and Renewal Analysis", ["Insurance", "Fleet"], 75, "aviation", ""],
 ];
 
+// Made-up home cities for the test people, handed out in order.
+const TEST_CITIES = [
+  "Austin, TX", "Portland, OR", "Columbus, OH", "Raleigh, NC", "Denver, CO",
+  "Tampa, FL", "Madison, WI", "Tucson, AZ", "Omaha, NE", "Richmond, VA",
+  "Boise, ID", "Savannah, GA", "Providence, RI", "Spokane, WA", "Louisville, KY",
+  "Albany, NY", "Santa Fe, NM", "Des Moines, IA", "Charleston, SC", "Minneapolis, MN",
+  "Salt Lake City, UT", "Pittsburgh, PA", "Sacramento, CA", "Nashville, TN", "Hartford, CT",
+];
+
 const TEST_PARTNERS = TEST_ROWS.map(
-  ([name, title, company, years, experience, tags, rate, industry, badge]) => ({
+  ([name, title, company, years, experience, tags, rate, industry, badge], index) => ({
     name,
     title,
     company,
+    years,
+    location: `${TEST_CITIES[index % TEST_CITIES.length]}, USA`,
     blurb: `${years} ${years === 1 ? "year" : "years"} in ${experience}`,
     tags,
     rate,
@@ -103,4 +120,18 @@ const TEST_PARTNERS = TEST_ROWS.map(
   })
 );
 
-const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS];
+// Which desktop service filter each specialty tag falls under. Anything unlisted counts as consulting.
+const SERVICE_TAGS = {
+  asset: ["Property", "Security", "Loss Prevention", "Fraud", "Cyber Risk", "Privacy", "Fleet", "Supply Chain", "Payments", "Threat Analysis", "Credit Risk"],
+  compliance: ["Compliance", "Certification", "Labeling", "Licensing", "Food Safety", "Product Safety", "Aviation Safety", "Dangerous Goods", "Environmental", "Safety", "Audit"],
+  mitigation: ["Continuity", "Crisis Planning", "Recalls", "Liability"],
+  insurance: ["Insurance", "Insurance Sales", "Claims", "Coverage", "Workers' Comp", "Warranty", "Finance"],
+};
+
+const serviceForTag = (tag) =>
+  Object.keys(SERVICE_TAGS).find((service) => SERVICE_TAGS[service].includes(tag)) || "consulting";
+
+const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS].map((partner) => ({
+  ...partner,
+  services: [...new Set(partner.tags.map(serviceForTag))],
+}));

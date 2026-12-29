@@ -1,10 +1,15 @@
-// Builds the partner cards from partners.js, then wires up search, industry chips and favorites.
+// Builds the partner cards from partners.js, then wires up search, the phone's industry chips,
+// the desktop filter column and favorites.
 
 const list = document.querySelector(".cards");
+const sectionBreak = list.querySelector(".cards-break");
 const template = document.getElementById("card-template");
 const noResults = document.querySelector(".no-results");
 const search = document.getElementById("search");
-const chips = document.querySelectorAll(".chip");
+const chips = [...document.querySelectorAll(".chip")];
+const serviceButtons = [...document.querySelectorAll(".service")];
+const industrySelect = document.getElementById("industry-select");
+const industryValue = document.getElementById("industry-value");
 
 const initials = (name) =>
   name
@@ -38,6 +43,12 @@ function buildCard(partner) {
   item.querySelector(".card-rate").textContent = `$${partner.rate}/hr`;
   item.querySelector(".fav").setAttribute("aria-label", `Favorite ${partner.name}`);
 
+  item.querySelector(".card-years span:last-child").textContent =
+    `${partner.years} ${partner.years === 1 ? "year" : "years"}`;
+  const location = item.querySelector(".card-location");
+  if (partner.location) location.querySelector("span:last-child").textContent = partner.location;
+  else location.remove();
+
   const tags = item.querySelector(".tags");
   partner.tags.forEach((tag) => {
     const li = document.createElement("li");
@@ -46,38 +57,66 @@ function buildCard(partner) {
   });
 
   item.dataset.industry = partner.industry;
-  item.dataset.text = [partner.name, partner.title, partner.company, partner.blurb, ...partner.tags]
+  item.dataset.services = partner.services.join(" ");
+  item.dataset.text = [partner.name, partner.title, partner.company, partner.blurb, partner.location, ...partner.tags]
     .join(" ")
     .toLowerCase();
   return item;
 }
 
-list.append(...PARTNERS.map(buildCard));
-const items = [...list.children];
+const items = PARTNERS.map(buildCard);
+list.append(...items);
 
-// Show the cards that match both the selected industry and the search text.
+// Show the cards that match the selected industry, the selected services and the search text.
 let industry = "global";
+const services = new Set();
 
 function applyFilters() {
   const query = search.value.trim().toLowerCase();
-  let shown = 0;
-  items.forEach((item) => {
+  const shown = items.filter((item) => {
     const match =
       (industry === "global" || item.dataset.industry === industry) &&
+      (services.size === 0 || item.dataset.services.split(" ").some((service) => services.has(service))) &&
       item.dataset.text.includes(query);
     item.hidden = !match;
-    if (match) shown += 1;
+    return match;
   });
-  noResults.hidden = shown > 0;
+
+  // Desktop: the first two matches sit under "Best match", the rest under "All recommendations".
+  sectionBreak.hidden = shown.length <= 2;
+  if (shown.length > 2) shown[2].before(sectionBreak);
+
+  noResults.hidden = shown.length > 0;
   list.scrollLeft = 0;
 }
 
 search.addEventListener("input", applyFilters);
 
+// The phone's industry chips and the desktop's Industry field are the same setting.
+function setIndustry(value) {
+  industry = value;
+  const current = chips.find((chip) => chip.dataset.industry === value);
+  chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip === current)));
+  industrySelect.value = value;
+  industryValue.textContent = industrySelect.selectedOptions[0].textContent;
+  applyFilters();
+}
+
 chips.forEach((chip) => {
   chip.addEventListener("click", () => {
+    setIndustry(chip.dataset.industry);
+    // The design has two "Global" chips; keep the one that was tapped lit.
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
-    industry = chip.dataset.industry;
+  });
+});
+industrySelect.addEventListener("change", () => setIndustry(industrySelect.value));
+
+serviceButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const on = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(on));
+    if (on) services.add(button.dataset.service);
+    else services.delete(button.dataset.service);
     applyFilters();
   });
 });
@@ -95,3 +134,15 @@ document.querySelectorAll("[data-focus-search]").forEach((link) => {
     search.focus();
   });
 });
+
+// The search field is worded differently on phone and desktop.
+const desktop = window.matchMedia("(min-width: 768px)");
+function labelSearch() {
+  const text = desktop.matches ? "Search service options and specific providers" : "Search for Risk Mitigaters";
+  search.placeholder = text;
+  search.setAttribute("aria-label", text);
+}
+desktop.addEventListener("change", labelSearch);
+labelSearch();
+
+applyFilters();
