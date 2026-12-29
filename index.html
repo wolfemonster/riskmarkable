@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Riskmarkable</title>
+  <meta name="description" content="Riskmarkable connects businesses with trusted risk management partners.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/logo-dot.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Desktop header (hidden on phones, where the tab bar takes over) -->
+  <header class="site-header">
+    <a class="logo" href="./" aria-label="Riskmarkable home">
+      <img class="logo-dot" src="assets/logo-dot.svg" alt="" width="19" height="19">
+      <span class="logo-arrow"><span class="logo-arrow-turn"><span class="logo-arrow-box"><img src="assets/logo-arrow.svg" alt=""></span></span></span>
+      <span class="logo-word">Riskmarkable</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#search" data-focus-search>
+        <img src="assets/header-search.svg" alt="" width="20" height="20">
+        <span>Search for a risk partner</span>
+      </a>
+      <a aria-disabled="true">
+        <img src="assets/header-briefcase.svg" alt="" width="22" height="22">
+        <span>Become a risk partner</span>
+      </a>
+      <a aria-disabled="true">
+        <img src="assets/header-info.svg" alt="" width="20" height="20">
+        <span>About</span>
+      </a>
+    </nav>
+    <a class="cta" aria-disabled="true">Sign up / Sign in</a>
+  </header>
+
+  <main class="app">
+    <div class="sidebar">
+      <div class="location">
+        <span class="location-label opsz-9">Location</span>
+        <button class="location-value" type="button">
+          <span>Anywhere</span>
+          <picture>
+            <source srcset="assets/chevron-down-dark.svg" media="(prefers-color-scheme: dark)">
+            <img src="assets/chevron-down-light.svg" alt="" width="24" height="24">
+          </picture>
+        </button>
+      </div>
+
+      <label class="search">
+        <img src="assets/search-field.svg" alt="" width="24" height="24">
+        <input class="opsz-9" id="search" type="search" placeholder="Search for Risk Mitigaters" aria-label="Search for Risk Mitigaters" autocomplete="off">
+      </label>
+
+      <section class="industries" aria-labelledby="industries-title">
+        <h2 id="industries-title">Discovery by industry</h2>
+        <ul class="chips">
+          <li><button class="chip" type="button" aria-pressed="true">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-global.svg);--w:21.5px;--h:21.5px;--x:14.25px;--y:15.25px"></span>
+            </span>
+            <span class="chip-label">Global</span>
+          </button></li>
+          <li><button class="chip" type="button" aria-pressed="false">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-hospitality.svg);--w:22.5px;--h:21.5px;--x:15.25px;--y:15.25px"></span>
+            </span>
+            <span class="chip-label">Hospitality</span>
+          </button></li>
+          <li><button class="chip" type="button" aria-pressed="false">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-product.svg);--w:19.5px;--h:21.5px;--x:15.25px;--y:15.25px"></span>
+            </span>
+            <span class="chip-label">Product</span>
+          </button></li>
+          <li><button class="chip" type="button" aria-pressed="false">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-consumer.svg);--w:23.5px;--h:22.5px;--x:13.25px;--y:16.25px"></span>
+            </span>
+            <span class="chip-label">Consumer</span>
+          </button></li>
+          <li><button class="chip" type="button" aria-pressed="false">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-aviation.svg);--w:21.5px;--h:21.5px;--x:12.25px;--y:16.25px"></span>
+            </span>
+            <span class="chip-label">Aviation</span>
+          </button></li>
+          <li><button class="chip" type="button" aria-pressed="false">
+            <span class="chip-circle">
+              <picture class="chip-bg chip-bg--idle"><source srcset="assets/chip-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-light.svg" alt="" width="50" height="51"></picture>
+              <picture class="chip-bg chip-bg--active"><source srcset="assets/chip-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/chip-active-light.svg" alt="" width="50" height="51"></picture>
+              <span class="chip-icon" style="--icon:url(assets/industry-global.svg);--w:21.5px;--h:21.5px;--x:14.25px;--y:15.25px"></span>
+            </span>
+            <span class="chip-label">Global</span>
+          </button></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="recommended" aria-labelledby="recommended-title">
+      <h2 id="recommended-title">Recommended for you</h2>
+      <ul class="cards">
+        <li class="card-item">
+          <div class="badge badge--demand">
+            <img class="badge-icon" src="assets/fire.svg" alt="" width="15" height="17">
+            <span class="badge-text opsz-9">High demand</span>
+          </div>
+          <article class="card">
+            <header class="card-head">
+              <img class="avatar" src="assets/avatar-chris.png" alt="" width="40" height="52">
+              <h3 class="card-name">Chris de Wolfe</h3>
+              <p class="card-title">Global Director of Risk Management<br>@ Mars, Inc.</p>
+            </header>
+            <p class="card-blurb">28 years in Insurance and Risk Management for Global Markets</p>
+            <ul class="tags">
+              <li>Risk Management</li>
+              <li>Consumer Market</li>
+            </ul>
+            <picture class="divider">
+              <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
+              <img src="assets/divider-light.svg" alt="" width="259" height="1">
+            </picture>
+            <p class="card-rate">$200/hr</p>
+            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
+            <div class="card-actions">
+              <button class="contact" type="button">
+                <img src="assets/contact.svg" alt="" width="15" height="15">
+                <span>Contact</span>
+              </button>
+              <button class="fav" type="button" aria-pressed="false" aria-label="Favorite Chris de Wolfe"><span class="fav-icon"></span></button>
+            </div>
+          </article>
+        </li>
+        <li class="card-item">
+          <div class="badge badge--new">
+            <span class="badge-icon badge-icon--bolt"><img src="assets/bolt.svg" alt="" width="14" height="16"></span>
+            <span class="badge-text opsz-9">New to business</span>
+          </div>
+          <article class="card">
+            <header class="card-head">
+              <img class="avatar" src="assets/avatar-brian.png" alt="" width="40" height="52">
+              <h3 class="card-name">Brian Wobensmith</h3>
+              <p class="card-title">Financial Advisor<br>@ Financial Growth Partners</p>
+            </header>
+            <p class="card-blurb">3 years in Insurance Finance, ready to learn quickly on new projects</p>
+            <ul class="tags">
+              <li>Finance</li>
+              <li>Insurance Sales</li>
+            </ul>
+            <picture class="divider">
+              <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
+              <img src="assets/divider-light.svg" alt="" width="259" height="1">
+            </picture>
+            <p class="card-rate">$50/hr</p>
+            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
+            <div class="card-actions">
+              <button class="contact" type="button">
+                <img src="assets/contact.svg" alt="" width="15" height="15">
+                <span>Contact</span>
+              </button>
+              <button class="fav" type="button" aria-pressed="false" aria-label="Favorite Brian Wobensmith"><span class="fav-icon"></span></button>
+            </div>
+          </article>
+        </li>
+      </ul>
+      <p class="no-results" hidden>No matches</p>
+    </section>
+  </main>
+
+  <!-- Phone tab bar -->
+  <nav class="tabbar" aria-label="Sections">
+    <a class="tab" href="#search" aria-current="page" data-focus-search>
+      <span class="tab-icon">
+        <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
+        <img src="assets/nav-search.svg" alt="" width="24" height="24">
+      </span>
+      <span class="tab-label">Search</span>
+    </a>
+    <a class="tab" aria-disabled="true">
+      <span class="tab-icon"><picture><source srcset="assets/nav-heart-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-heart-light.svg" alt="" width="24" height="24"></picture></span>
+      <span class="tab-label">Favorites</span>
+    </a>
+    <a class="tab" aria-disabled="true">
+      <span class="tab-icon"><picture><source srcset="assets/nav-clipboard-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-clipboard-light.svg" alt="" width="24" height="24"></picture></span>
+      <span class="tab-label">Contracts</span>
+    </a>
+    <a class="tab" aria-disabled="true">
+      <span class="tab-icon"><picture><source srcset="assets/nav-message-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-message-light.svg" alt="" width="24" height="24"></picture></span>
+      <span class="tab-label">Messages</span>
+    </a>
+    <a class="tab" aria-disabled="true">
+      <span class="tab-icon"><picture><source srcset="assets/nav-user-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-user-light.svg" alt="" width="24" height="24"></picture></span>
+      <span class="tab-label">Profile</span>
+    </a>
+  </nav>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
