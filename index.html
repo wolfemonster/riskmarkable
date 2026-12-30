@@ -33,13 +33,14 @@
   <main class="app">
       <div class="location">
         <span class="location-label opsz-9">Location</span>
-        <button class="location-value" type="button">
-          <span>Anywhere</span>
+        <label class="location-value">
+          <span data-filter-value="location">Anywhere</span>
           <picture>
             <source srcset="assets/chevron-down-dark.svg" media="(prefers-color-scheme: dark)">
             <img src="assets/chevron-down-light.svg" alt="" width="24" height="24">
           </picture>
-        </button>
+          <select data-filter="location" aria-label="Location"></select>
+        </label>
       </div>
 
       <label class="search">
@@ -163,13 +164,16 @@
             <span class="field-value" data-filter-value="size">All sizes</span>
             <select data-filter="size" aria-label="Company size"></select>
           </li>
-          <li class="field">
+          <li class="field field--select">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-calendar.svg);--s:20px;--box:20px"></span>Start date</span>
-            <span class="field-value">Any dates</span>
+            <span class="field-value" data-filter-value="start">Any dates</span>
+            <input type="date" data-filter="start" aria-label="Start date">
+            <button class="field-clear" type="button" aria-label="Clear start date" hidden>&times;</button>
           </li>
-          <li class="field">
+          <li class="field field--select">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-pin.svg);--s:20px;--box:20px"></span>Location</span>
-            <span class="field-value">Anywhere</span>
+            <span class="field-value" data-filter-value="location">Anywhere</span>
+            <select data-filter="location" aria-label="Location"></select>
           </li>
           </ul>
         </section>

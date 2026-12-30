@@ -12,9 +12,12 @@
 //   industry: "hospitality" | "product" | "consumer" | "aviation" | "" (shown under Global only)
 //   badge:    "demand" | "new" | ""
 //
-// Test people are also given an engagement type and a client company size, in rotation, so the
-// desktop filters have something to filter. The two design partners have neither and show only
-// under "All types" / "All sizes".
+// Test people are also given an engagement type, a client company size and a date they are free
+// to start, in rotation, so the desktop filters have something to filter. The two design partners
+// have none of these and show only under "All types" / "All sizes" / "Any dates".
+//
+//   available: "YYYY-MM-DD", the first day the partner can start. For test people it is counted
+//              from today, so some are always free now and the rest in the weeks ahead.
 
 const DESIGN_PARTNERS = [
   {
@@ -25,6 +28,7 @@ const DESIGN_PARTNERS = [
     location: "Great Falls, VA 22182, USA",
     engagement: "",
     size: "",
+    available: "",
     blurb: "28 years in Insurance and Risk Management for Global Markets",
     tags: ["Risk Management", "Consumer Market"],
     rate: 200,
@@ -40,6 +44,7 @@ const DESIGN_PARTNERS = [
     location: "",
     engagement: "",
     size: "",
+    available: "",
     blurb: "3 years in Insurance Finance, ready to learn quickly on new projects",
     tags: ["Finance", "Insurance Sales"],
     rate: 50,
@@ -124,6 +129,16 @@ const slug = (name) =>
 
 const TEST_ENGAGEMENTS = ["virtual", "hybrid", "in-person", "virtual", "travel", "hybrid", "virtual"];
 const TEST_SIZES = ["medium", "large", "small", "medium", "small"];
+// Days until each test person is free to start.
+const TEST_WAITS = [0, 0, 14, 0, 30, 7, 0, 60, 21, 0, 90];
+
+const isoDay = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const daysFromToday = (days) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return isoDay(date);
+};
 
 const TEST_PARTNERS = TEST_ROWS.map(
   ([name, title, company, years, experience, tags, rate, industry, badge], index) => ({
@@ -134,6 +149,7 @@ const TEST_PARTNERS = TEST_ROWS.map(
     location: `${TEST_CITIES[index % TEST_CITIES.length]}, USA`,
     engagement: TEST_ENGAGEMENTS[index % TEST_ENGAGEMENTS.length],
     size: TEST_SIZES[index % TEST_SIZES.length],
+    available: daysFromToday(TEST_WAITS[index % TEST_WAITS.length]),
     blurb: `${years} ${years === 1 ? "year" : "years"} in ${experience}`,
     tags,
     rate,
@@ -158,4 +174,6 @@ const serviceForTag = (tag) =>
 const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS].map((partner) => ({
   ...partner,
   services: [...new Set(partner.tags.map(serviceForTag))],
+  // "Great Falls, VA 22182, USA" -> "Great Falls, VA": what the Location filter matches on.
+  place: (partner.location.match(/^[^,]+, [A-Z]{2}/) || [""])[0],
 }));

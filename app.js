@@ -51,6 +51,20 @@ const FILTERS = [
   },
 ];
 
+// Location has a field (and the phone's control at the top of the page) but no bar segment.
+// Its choices are the places the partners are in.
+const LOCATION = {
+  key: "location",
+  field: "place",
+  options: [
+    { value: "", label: "Anywhere" },
+    ...[...new Set(PARTNERS.map((partner) => partner.place).filter(Boolean))]
+      .sort()
+      .map((place) => ({ value: place, label: place })),
+  ],
+};
+const ALL_FILTERS = [...FILTERS, LOCATION];
+
 const SORTS = [
   { value: "best", label: "Best match" },
   { value: "rate-low", label: "Rate: low to high" },
@@ -58,7 +72,8 @@ const SORTS = [
   { value: "experience", label: "Most experience" },
 ];
 
-const state = { engagement: "", industry: "", size: "", sort: "best", services: new Set() };
+// start is the "YYYY-MM-DD" the project begins: it keeps partners who are free by then.
+const state = { engagement: "", industry: "", size: "", location: "", start: "", sort: "best", services: new Set() };
 
 const iconStyle = (name, size) => `--icon:url(assets/${name}.svg);--s:${size}px`;
 
@@ -145,7 +160,8 @@ function applyFilters() {
   const shown = ordered.filter((item) => {
     const { partner } = item;
     const match =
-      FILTERS.every(({ key }) => !state[key] || partner[key] === state[key]) &&
+      ALL_FILTERS.every(({ key, field }) => !state[key] || partner[field || key] === state[key]) &&
+      (!state.start || (partner.available !== "" && partner.available <= state.start)) &&
       (state.services.size === 0 || partner.services.some((service) => state.services.has(service))) &&
       item.text.includes(query);
     item.hidden = !match;
@@ -160,7 +176,8 @@ function applyFilters() {
   noResults.hidden = shown.length > 0;
   resultsCount.textContent = `${shown.length} ${shown.length === 1 ? "result" : "results"}`;
 
-  const active = FILTERS.filter(({ key }) => state[key]).length + state.services.size + (query ? 1 : 0);
+  const active =
+    ALL_FILTERS.filter(({ key }) => state[key]).length + (state.start ? 1 : 0) + state.services.size + (query ? 1 : 0);
   filtersCount.textContent = active;
   filtersCount.hidden = active === 0;
   filtersButton.setAttribute("aria-label", active ? `Filters, ${active} active` : "Filters");
@@ -168,21 +185,23 @@ function applyFilters() {
   list.scrollLeft = 0;
 }
 
-// One setting, several controls: the filter-column field, the results-bar segment and (for
-// industry) the phone's chips all show the same value.
+// One setting, several controls: the filter-column field, the results-bar segment and the
+// phone's controls (industry chips, the Location menu) all show the same value.
 function setFilter(key, value) {
   state[key] = value;
-  const filter = FILTERS.find((f) => f.key === key);
+  const filter = ALL_FILTERS.find((f) => f.key === key);
   const option = filter.options.find((o) => o.value === value);
 
-  document.querySelector(`select[data-filter="${key}"]`).value = value;
-  document.querySelector(`[data-filter-value="${key}"]`).textContent = option.label;
+  document.querySelectorAll(`select[data-filter="${key}"]`).forEach((select) => (select.value = value));
+  document.querySelectorAll(`[data-filter-value="${key}"]`).forEach((el) => (el.textContent = option.label));
 
   const segment = document.querySelector(`.seg[data-filter="${key}"]`);
-  segment.querySelector(".seg-text").textContent = option.label;
-  segment.querySelector(".seg-value .icon").style.cssText = iconStyle(option.icon, 16);
-  segment.classList.toggle("is-set", value !== "");
-  segment.menu.select(value);
+  if (segment) {
+    segment.querySelector(".seg-text").textContent = option.label;
+    segment.querySelector(".seg-value .icon").style.cssText = iconStyle(option.icon, 16);
+    segment.classList.toggle("is-set", value !== "");
+    segment.menu.select(value);
+  }
 
   if (key === "industry") {
     const current = chips.find((chip) => chip.dataset.industry === (value || "global"));
@@ -310,8 +329,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && openMenu) openMenu.close(true);
 });
 
-// Results bar: one segment per filter, each with its menu; and the same options in the
-// filter column's hidden <select>s.
+// Results bar: one segment per filter, each with its menu.
 const barSearch = filterBarMain.querySelector(".search-go");
 FILTERS.forEach((filter) => {
   const segment = document.createElement("div");
@@ -335,10 +353,43 @@ FILTERS.forEach((filter) => {
   });
   segment.querySelector(".menu-pop").setAttribute("aria-label", filter.label);
   segment.menu.select("");
+});
 
-  const select = document.querySelector(`select[data-filter="${filter.key}"]`);
-  filter.options.forEach((option) => select.add(new Option(option.label, option.value)));
-  select.addEventListener("change", () => setFilter(filter.key, select.value));
+// The same options in the page's invisible native menus (filter column, phone Location).
+ALL_FILTERS.forEach((filter) => {
+  document.querySelectorAll(`select[data-filter="${filter.key}"]`).forEach((select) => {
+    filter.options.forEach((option) => select.add(new Option(option.label, option.value)));
+    select.addEventListener("change", () => setFilter(filter.key, select.value));
+  });
+});
+
+// Start date: a native date picker behind the field.
+const startInput = document.querySelector('input[data-filter="start"]');
+const startValue = document.querySelector('[data-filter-value="start"]');
+const startClear = document.querySelector(".field-clear");
+startInput.min = isoDay(new Date());
+
+function setStart(value) {
+  state.start = value;
+  startInput.value = value;
+  startClear.hidden = value === "";
+  startValue.textContent = value
+    ? new Date(`${value}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "Any dates";
+  applyFilters();
+}
+// An unfinished or cleared entry reads as "", which is "Any dates".
+startInput.addEventListener("change", () => setStart(startInput.value));
+startInput.addEventListener("click", () => {
+  try {
+    startInput.showPicker();
+  } catch {
+    // Older browsers open their own picker, or leave the date to be typed.
+  }
+});
+startClear.addEventListener("click", () => {
+  setStart("");
+  startInput.focus();
 });
 
 // Sort menu.
