@@ -2,6 +2,9 @@
 //
 // The first two come from the Figma design. Everyone after them is MADE-UP TEST DATA:
 // invented names, employers and rates, there to fill the page while the product is built.
+// Their photos (assets/people/) are AI-generated faces of people who do not exist, from
+// Personified by All SVG Icons (https://allsvgicons.com/personified-free-avatars/). Its
+// licence forbids passing them off as real people, so the page labels each one "Sample".
 //
 // Phones show the blurb, rate and badge; desktop shows years, location and specialties.
 //
@@ -103,6 +106,14 @@ const TEST_CITIES = [
   "Salt Lake City, UT", "Pittsburgh, PA", "Sacramento, CA", "Nashville, TN", "Hartford, CT",
 ];
 
+const slug = (name) =>
+  name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 const TEST_PARTNERS = TEST_ROWS.map(
   ([name, title, company, years, experience, tags, rate, industry, badge], index) => ({
     name,
@@ -115,7 +126,7 @@ const TEST_PARTNERS = TEST_ROWS.map(
     rate,
     industry,
     badge,
-    photo: "",
+    photo: `assets/people/${slug(name)}.webp`,
     test: true,
   })
 );

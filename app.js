@@ -36,6 +36,8 @@ function buildCard(partner) {
     photo.remove();
   }
 
+  if (!partner.test) item.querySelector(".card-sample").remove();
+
   item.querySelector(".card-name").textContent = partner.name;
   item.querySelector(".card-role").textContent = partner.title;
   item.querySelector(".card-company").textContent = `@ ${partner.company}`;

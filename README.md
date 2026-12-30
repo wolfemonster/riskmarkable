@@ -25,4 +25,4 @@ Icons and photos in `assets/` are exported from that file.
 
 Favorites, Contracts, Messages, Profile, "Become a risk partner", the header menu and the Contact button have no destination: the design has no screens for them. On desktop, only the search bar, the service chips and the Industry field filter the list; Engagement type, Company size, Start date and Location are placeholders. The wireframes' list view with the filter bar and sort ("Search 4") is not built.
 
-Everyone in `partners.js` after the first two entries is made-up test data.
+Everyone in `partners.js` after the first two entries is made-up test data. Their photos in `assets/people/` are AI-generated faces of people who do not exist, from [Personified](https://allsvgicons.com/personified-free-avatars/) by All SVG Icons, used under its [Free Asset License](https://allsvgicons.com/free-assets-license/). That licence does not allow presenting them as real people, which is why each test card carries a "Sample" label; keep the label for as long as those photos are used.

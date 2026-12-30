@@ -333,7 +333,21 @@ a[aria-disabled="true"] { cursor: default; }
 }
 .fav[aria-pressed="true"] .fav-icon { background-color: var(--accent); }
 
+/* Marks the made-up test profiles; sits on the rate line, right-hand side */
+.card-sample {
+  position: absolute;
+  top: 199px;
+  right: 16px;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--card-muted);
+  font-size: 11px;
+  line-height: 20px;
+}
+
 .no-results { margin: 24px 24px 0; color: var(--card-muted); }
+.sample-note { margin: 20px 24px 0; font-size: 12px; line-height: 18px; color: var(--card-muted); }
 
 .tabbar {
   position: fixed;
@@ -620,5 +634,8 @@ a[aria-disabled="true"] { cursor: default; }
   .card-actions { flex: none; gap: 16px; margin-top: 0; }
   .contact { width: 124px; }
 
+  .card-sample { top: 20px; right: 20px; }
+
   .no-results { margin: 24px 0 0; }
+  .sample-note { margin: 28px 0 0; }
 }
