@@ -128,6 +128,7 @@ a[aria-disabled="true"] { cursor: default; }
   color: var(--heading);
 }
 
+.header-nav,
 .header-link,
 .menu,
 .filters,
@@ -390,7 +391,11 @@ a[aria-disabled="true"] { cursor: default; }
   -webkit-mask: url(assets/heart.svg) center / 100% 100% no-repeat;
   mask: url(assets/heart.svg) center / 100% 100% no-repeat;
 }
-.fav[aria-pressed="true"] .fav-icon { background-color: var(--accent); }
+.fav[aria-pressed="true"] .fav-icon {
+  background-color: var(--accent);
+  -webkit-mask-image: url(assets/heart-filled.svg);
+  mask-image: url(assets/heart-filled.svg);
+}
 
 /* Marks the made-up test profiles; sits on the rate line, right-hand side */
 .card-foot { position: relative; }
@@ -438,9 +443,11 @@ a[aria-disabled="true"] { cursor: default; }
 
 /* ---------- Pages: search (default), favorites, profile ---------- */
 
-.card-head { position: relative; }
-/* The name is the link to the profile; its hit area covers the photo and title too. */
-.card-link::after { content: ""; position: absolute; inset: 0; }
+/* The name is the link to the profile, and its hit area is the whole card. Contact and the
+   heart sit above it and keep their own jobs. */
+.card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.card { cursor: pointer; }
+.card-actions { position: relative; z-index: 2; cursor: default; }
 
 .title-favorites,
 .profile { display: none; }
@@ -452,13 +459,68 @@ body[data-view="favorites"] .filters,
 body[data-view="favorites"] .results-head,
 body[data-view="favorites"] .cards-break,
 body[data-view="favorites"] .title-search,
-body[data-view="profile"] .app > :not(.profile) { display: none; }
+body[data-view="profile"] .app > :not(.profile),
+body[data-view="contracts"] .app > :not(.stub),
+body[data-view="messages"] .app > :not(.stub),
+body[data-view="account"] .app > :not(.stub) { display: none; }
 body[data-view="favorites"] .title-favorites { display: inline; }
 body[data-view="profile"] .profile { display: block; }
 
 .fav-empty { margin: 24px 24px 0; color: var(--card-muted); }
 .fav-empty a,
 .back { color: var(--accent); font-weight: 600; }
+
+/* Stub pages: Contracts, Messages, Profile */
+.stub { padding: 0 24px; }
+.stub h1 { margin: 21px 0 0; font-size: 18px; font-weight: 600; line-height: 27px; color: var(--heading); }
+.stub-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+  padding: 36px 24px 32px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 8px 4px var(--card-shadow);
+  text-align: center;
+}
+.stub-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+}
+.stub-empty h2 { margin-top: 16px; font-size: 18px; font-weight: 600; line-height: 27px; color: var(--heading); }
+.stub-empty p { max-width: 420px; margin-top: 6px; color: var(--card-muted); }
+.stub-action { width: auto; margin-top: 20px; padding: 0 24px; }
+.stub-links { margin-top: 20px; }
+.stub-links a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-weight: 600;
+  color: var(--heading);
+}
+.stub-links li + li { margin-top: 8px; }
+.stub-links a { background: var(--field); }
+.stub-links .icon { color: var(--chip-icon); }
+.stub-links .fav-count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
 
 /* Profile */
 .profile { padding: 8px 24px 0; }
@@ -603,9 +665,11 @@ body[data-view="profile"] .profile { display: block; }
     padding: 0 32px;
   }
 
-  .header-link.header-fav { display: flex; align-items: center; gap: 6px; }
-  .header-fav + .header-link { margin-left: 28px; }
-  .header-fav[aria-current="page"] { color: var(--accent); }
+  .header-nav { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+  .header-nav .header-link { display: flex; align-items: center; gap: 6px; margin-left: 0; }
+  .header-nav + .header-link { margin-left: 28px; }
+  .header-link[aria-current="page"] { color: var(--accent); }
+  .menu[aria-current="page"] { box-shadow: 0 0 0 2px var(--accent); }
   .fav-count {
     min-width: 20px;
     padding: 0 6px;
@@ -824,8 +888,8 @@ body[data-view="profile"] .profile { display: block; }
   /* Partner cards: the phone card, widened, with the wireframe's years and location */
   .cards {
     display: grid;
-    /* as many 280px-or-wider columns as fit, never more than three */
-    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 280px), (100% - 32px) / 3), 1fr));
+    /* as many 280px-or-wider columns as fit, never more than four */
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 280px), (100% - 48px) / 4), 1fr));
     gap: 8px 16px;
     margin: 10px 0 0;
     padding: 0;
@@ -909,6 +973,13 @@ body[data-view="profile"] .profile { display: block; }
     margin: 0 auto;
   }
   body.narrow .site-header { padding: 0 max(32px, (100% - 1213px) / 2); }
+
+  /* Stub pages */
+  .stub { padding: 0; }
+  .stub h1 { margin-top: 40px; font-size: 20px; line-height: 30px; }
+  .stub-empty { margin-top: 20px; padding: 56px 24px 52px; border-radius: 16px; }
+  .stub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stub-links li + li { margin-top: 0; }
 
   /* Favorites: the card grid, full width */
   body[data-view="favorites"] .recommended { margin-top: 40px; }
@@ -1081,49 +1152,14 @@ body[data-view="profile"] .profile { display: block; }
   .filterbar-main { padding-right: 14px; }
   .filters-button { padding: 0 14px; }
 }
+/* Tablets: the header's section links shrink to their icons. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .nav-text { display: none; }
+  .header-nav { gap: 20px; }
+}
 /* Slim tablets: Filters shrinks to its icon. */
 @media (min-width: 768px) and (max-width: 859px) {
   .filters-text { display: none; }
-}
-
-/* Results as full-width rows, once there is room for three columns of detail. */
-@media (min-width: 1200px) {
-  body.results .cards { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  body.results .card {
-    display: grid;
-    grid-template-columns: 37.9% 24.5% minmax(0, 1fr);
-    padding: 24px 26px 24px 31px;
-    min-height: 188px;
-  }
-  body.results .card-head { grid-template-columns: 106px minmax(0, 1fr); column-gap: 16px; padding-right: 24px; }
-  body.results .avatar { width: 106px; height: 138px; border-radius: 138px; }
-  body.results .card-name { margin-top: 8px; font-size: 20px; line-height: 30px; }
-  body.results .card-title { margin-top: 4px; font-size: 16px; line-height: 20px; }
-  body.results .card-fact { font-size: 16px; line-height: 24px; }
-  body.results .card-years { margin-top: 9px; }
-  body.results .card-location { margin-top: 6px; }
-
-  body.results .card-specs,
-  body.results .card-foot { border-left: 1px solid var(--divider); padding-left: 31px; }
-  body.results .card-specs { display: flex; flex-direction: column; justify-content: center; padding-right: 24px; }
-  body.results .card-spec { margin-top: 0; }
-  body.results .tags { margin: 10px 0 0; }
-  body.results .card-foot {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    margin: 0;
-    padding-top: 0;
-    background: none;
-  }
-  body.results .contact { flex: none; width: 132px; }
-  body.results .card-sample { top: 0; }
-}
-
-/* Narrower desktops: give the rate column the room it needs to keep its terms on one line. */
-@media (min-width: 1200px) and (max-width: 1279px) {
-  body.results .card { grid-template-columns: 37% 21% minmax(0, 1fr); }
 }
 
 /* Narrower desktops: the filter column is too slim for its longest heading on one line. */

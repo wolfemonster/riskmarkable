@@ -16,7 +16,8 @@ const resultsCount = document.querySelector(".results-count");
 const sortHolder = document.querySelector(".sort");
 const favEmpty = document.querySelector(".fav-empty");
 
-// Which page is showing: "search", "favorites" or "profile". Set by route() from the address.
+// Which page is showing: "search", "favorites", "contracts", "messages", "account" (your own
+// profile) or "profile" (a partner's). Set by route() from the address.
 let view = "search";
 // On desktop, whether the search page shows the results list (filter column closed).
 let resultsOn = false;
@@ -150,10 +151,10 @@ list.append(...items);
 
 // ---------- Filtering and sorting ----------
 
-// "Best match" is one full row of the desktop grid: three cards, or two when only two (or one) fit.
+// "Best match" is one full row of the desktop grid: up to four cards, or two when only two (or one) fit.
 function bestCount() {
   const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
-  return Math.max(2, Math.min(3, columns));
+  return Math.max(2, Math.min(4, columns));
 }
 
 const SORTERS = {
@@ -614,6 +615,14 @@ function showProfile(partner) {
 // ---------- Pages ----------
 
 const siteTitle = document.title;
+// Address -> page. Anything else (and "#/") is search; "#/partner/<id>" is a partner's profile.
+const PAGES = {
+  "#/favorites": "favorites",
+  "#/contracts": "contracts",
+  "#/messages": "messages",
+  "#/profile": "account",
+};
+const PAGE_TITLES = { favorites: "Favorites", contracts: "Contracts", messages: "Messages", account: "Profile" };
 // The list page a profile's "Back" link returns to, and how far down the search page was.
 let listView = "search";
 let searchScroll = 0;
@@ -630,19 +639,22 @@ function route() {
   const partner = hash.startsWith("#/partner/")
     ? PARTNERS.find((p) => p.id === decodeURIComponent(hash.slice("#/partner/".length)))
     : null;
-  const next = partner ? "profile" : hash === "#/favorites" ? "favorites" : "search";
+  const next = partner ? "profile" : PAGES[hash] || "search";
 
   if (openMenu) openMenu.close();
   if (dialog.open) dialog.close();
   if (view === "search" && next !== "search") searchScroll = window.scrollY;
   view = next;
-  if (view !== "profile") listView = view;
+  if (view === "search" || view === "favorites") listView = view;
   paintView();
 
+  // A partner's profile keeps the section it was opened from lit.
+  const section = view === "profile" ? listView : view;
   document.querySelectorAll("[data-view-link]").forEach((link) => {
-    if (link.dataset.viewLink === listView) link.setAttribute("aria-current", "page");
+    if (link.dataset.viewLink === section) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
+  document.querySelectorAll(".stub").forEach((stub) => (stub.hidden = stub.dataset.page !== view));
 
   if (view === "profile") {
     showProfile(partner);
@@ -651,8 +663,8 @@ function route() {
     back.querySelector(".back-text").textContent = listView === "favorites" ? "Back to favorites" : "Back to search";
     document.title = `${partner.name} · ${siteTitle}`;
   } else {
-    applyFilters();
-    document.title = view === "favorites" ? `Favorites · ${siteTitle}` : siteTitle;
+    if (view === "search" || view === "favorites") applyFilters();
+    document.title = view === "search" ? siteTitle : `${PAGE_TITLES[view]} · ${siteTitle}`;
   }
   window.scrollTo(0, view === "search" ? searchScroll : 0);
 }

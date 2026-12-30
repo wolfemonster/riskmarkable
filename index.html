@@ -23,16 +23,26 @@
       <span class="logo-arrow"><span class="logo-arrow-turn"><span class="logo-arrow-box"><img src="assets/logo-arrow.svg" alt=""></span></span></span>
       <span class="logo-word">Riskmarkable</span>
     </a>
-    <a class="header-link header-fav" href="#/favorites" data-view-link="favorites">
-      <span class="icon" style="--icon:url(assets/heart.svg);--s:18px"></span>
-      <span>Favorites</span>
-      <span class="fav-count" hidden></span>
-    </a>
+    <!-- Tablet and desktop: the same sections as the phone's tab bar. Profile is the account pill. -->
+    <nav class="header-nav" aria-label="Sections">
+      <a class="header-link" href="#/" data-view-link="search" aria-label="Search">
+        <span class="icon" style="--icon:url(assets/nav-search.svg);--s:18px"></span><span class="nav-text">Search</span>
+      </a>
+      <a class="header-link" href="#/favorites" data-view-link="favorites" aria-label="Favorites">
+        <span class="icon" style="--icon:url(assets/heart.svg);--s:18px"></span><span class="nav-text">Favorites</span><span class="fav-count" hidden></span>
+      </a>
+      <a class="header-link" href="#/contracts" data-view-link="contracts" aria-label="Contracts">
+        <span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:18px"></span><span class="nav-text">Contracts</span>
+      </a>
+      <a class="header-link" href="#/messages" data-view-link="messages" aria-label="Messages">
+        <span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:18px"></span><span class="nav-text">Messages</span>
+      </a>
+    </nav>
     <a class="header-link" aria-disabled="true">Become a risk partner</a>
-    <span class="menu" role="img" aria-label="Menu and account">
+    <a class="menu" href="#/profile" data-view-link="account" aria-label="Your profile">
       <span class="icon" style="--icon:url(assets/desk-menu.svg);--s:20px"></span>
       <span class="menu-user"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:18px"></span></span>
-    </span>
+    </a>
   </header>
 
   <main class="app">
@@ -199,6 +209,40 @@
       <p class="sample-note">Profiles marked Sample are made-up test data with AI-generated photos.</p>
     </section>
 
+    <!-- Contracts, Messages and Profile (your own account): stub pages with nothing behind them yet -->
+    <section class="stub" data-page="contracts" aria-labelledby="contracts-title" hidden>
+      <h1 id="contracts-title">Contracts</h1>
+      <div class="stub-empty">
+        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:28px"></span></span>
+        <h2>No contracts yet</h2>
+        <p>When you hire a partner, the agreement, its status and its dates will show here.</p>
+        <a class="contact stub-action" href="#/">Find partners</a>
+      </div>
+    </section>
+    <section class="stub" data-page="messages" aria-labelledby="messages-title" hidden>
+      <h1 id="messages-title">Messages</h1>
+      <div class="stub-empty">
+        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:28px"></span></span>
+        <h2>No messages yet</h2>
+        <p>Conversations with partners will show here. Messaging isn't connected yet, so the Contact form doesn't send anything.</p>
+        <a class="contact stub-action" href="#/">Find partners</a>
+      </div>
+    </section>
+    <section class="stub" data-page="account" aria-labelledby="account-title" hidden>
+      <h1 id="account-title">Profile</h1>
+      <div class="stub-empty">
+        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:28px"></span></span>
+        <h2>You're not signed in</h2>
+        <p>Accounts aren't built yet. Your name, company and project details will show here.</p>
+        <a class="contact stub-action" href="#/">Find partners</a>
+      </div>
+      <ul class="stub-links">
+        <li><a href="#/favorites"><span class="icon" style="--icon:url(assets/heart.svg);--s:20px"></span><span>Favorites</span><span class="fav-count" hidden></span></a></li>
+        <li><a href="#/contracts"><span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:20px"></span><span>Contracts</span></a></li>
+        <li><a href="#/messages"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:20px"></span><span>Messages</span></a></li>
+      </ul>
+    </section>
+
     <!-- Partner profile (#/partner/<id>): a first stub, filled in by app.js -->
     <section class="profile" aria-labelledby="profile-name">
       <a class="back" href="#/"><span class="icon" style="--icon:url(assets/chevron-down-light.svg);--s:24px"></span><span class="back-text">Back to search</span></a>
@@ -309,16 +353,28 @@
       </span>
       <span class="tab-label">Favorites</span>
     </a>
-    <a class="tab" aria-disabled="true">
-      <span class="tab-icon"><picture><source srcset="assets/nav-clipboard-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-clipboard-light.svg" alt="" width="24" height="24"></picture></span>
+    <a class="tab" href="#/contracts" data-view-link="contracts">
+      <span class="tab-icon">
+        <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
+        <span class="tab-on icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:24px"></span>
+        <picture class="tab-off"><source srcset="assets/nav-clipboard-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-clipboard-light.svg" alt="" width="24" height="24"></picture>
+      </span>
       <span class="tab-label">Contracts</span>
     </a>
-    <a class="tab" aria-disabled="true">
-      <span class="tab-icon"><picture><source srcset="assets/nav-message-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-message-light.svg" alt="" width="24" height="24"></picture></span>
+    <a class="tab" href="#/messages" data-view-link="messages">
+      <span class="tab-icon">
+        <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
+        <span class="tab-on icon" style="--icon:url(assets/nav-message-light.svg);--s:24px"></span>
+        <picture class="tab-off"><source srcset="assets/nav-message-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-message-light.svg" alt="" width="24" height="24"></picture>
+      </span>
       <span class="tab-label">Messages</span>
     </a>
-    <a class="tab" aria-disabled="true">
-      <span class="tab-icon"><picture><source srcset="assets/nav-user-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-user-light.svg" alt="" width="24" height="24"></picture></span>
+    <a class="tab" href="#/profile" data-view-link="account">
+      <span class="tab-icon">
+        <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
+        <span class="tab-on icon" style="--icon:url(assets/nav-user-light.svg);--s:24px"></span>
+        <picture class="tab-off"><source srcset="assets/nav-user-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-user-light.svg" alt="" width="24" height="24"></picture>
+      </span>
       <span class="tab-label">Profile</span>
     </a>
   </nav>
