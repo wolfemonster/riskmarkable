@@ -217,7 +217,7 @@
       </ul>
       <p class="no-results" hidden>No matches</p>
       <p class="fav-empty" hidden>No favorites yet. Tap the heart on a partner to keep them here. <a href="#/">Find partners</a></p>
-      <p class="sample-note">Profiles marked Sample are made-up test data with AI-generated photos.</p>
+      <p class="sample-note">Apart from Chris de Wolfe and Brian Wobensmith, the profiles here are made-up test data with AI-generated photos.</p>
     </section>
 
     <!-- Contracts, Messages and Profile (your own account): stub pages with nothing behind them yet -->
@@ -413,7 +413,6 @@
           <p class="profile-title"></p>
           <p class="profile-fact profile-years"><img src="assets/profile-star.svg" alt="" width="16" height="16"><span></span></p>
           <p class="profile-fact profile-location"><img src="assets/profile-map-pin.svg" alt="" width="16" height="16"><span></span></p>
-          <p class="profile-flags"><span class="pill pill--sample" title="Made-up test profile with an AI-generated photo">Sample</span></p>
           <div class="profile-actions">
             <button class="contact profile-contact" type="button"></button>
             <button class="fav profile-fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
@@ -451,12 +450,14 @@
           </section>
 
           <section class="profile-card profile-reviews" aria-labelledby="reviews-title">
-            <h2 id="reviews-title">Reviews <span class="pill pill--sample" title="Placeholder reviews, not real client feedback">Sample</span></h2>
+            <h2 id="reviews-title">Reviews</h2>
             <ol class="reviews"></ol>
             <p class="profile-empty">No reviews yet.</p>
           </section>
         </div>
       </div>
+      <!-- Says what on this page is made up; the words are set by app.js -->
+      <p class="sample-note profile-note"></p>
     </section>
   </main>
 
@@ -601,7 +602,6 @@
           <img src="assets/divider-light.svg" alt="" width="259" height="1">
         </picture>
         <div class="card-foot">
-          <span class="card-sample" title="Made-up test profile with an AI-generated photo">Sample</span>
           <div class="card-price">
             <p class="card-rate"></p>
             <p class="card-terms">Hourly | Retainer | Project Contracts</p>

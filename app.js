@@ -147,8 +147,6 @@ function buildCard(partner, index) {
     photo.remove();
   }
 
-  if (!partner.test) item.querySelector(".card-sample").remove();
-
   const link = item.querySelector(".card-link");
   link.textContent = partner.name;
   link.href = `#/partner/${partner.id}`;
@@ -704,7 +702,6 @@ profile.querySelector(".cal-next").addEventListener("click", () => {
 function showProfile(partner) {
   showPhoto(profile, ".profile-photo", partner);
   profile.querySelector(".profile-verified").hidden = Boolean(partner.test);
-  profile.querySelector(".profile-flags").hidden = !partner.test;
   profile.querySelector(".profile-name").textContent = partner.name;
   profile.querySelector(".profile-title").textContent = partner.profileTitle || partner.title;
   profile.querySelector(".profile-years span").textContent = `${partner.years} ${partner.years === 1 ? "year" : "years"}`;
@@ -791,7 +788,9 @@ function showProfile(partner) {
     }),
   );
   reviews.nextElementSibling.hidden = partner.reviews.length > 0;
-  profile.querySelector(".profile-reviews .pill--sample").hidden = partner.reviews.length === 0;
+  profile.querySelector(".profile-note").textContent = partner.test
+    ? "This is a made-up test profile with an AI-generated photo. Its experience, reviews and availability are samples."
+    : "The reviews and availability on this page are placeholders, not real feedback or bookings.";
 }
 
 // ---------- Contracts: sample documents ----------
