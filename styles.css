@@ -423,10 +423,163 @@ a[aria-disabled="true"] { cursor: default; }
 }
 .tab { display: flex; flex-direction: column; align-items: center; }
 .tab-icon { position: relative; width: 24px; height: 24px; }
-.tab-icon > img { position: relative; }
+.tab-icon > img,
+.tab-icon > .icon,
+.tab-icon > .tab-off { position: relative; }
+/* Each tab that opens a page carries both looks; the current page shows the lit one. */
+.tab-on.icon { color: var(--accent); }
+.tab-off.icon { color: var(--tab-label); }
+.tab:not([aria-current="page"]) .tab-active,
+.tab:not([aria-current="page"]) .tab-on,
+.tab[aria-current="page"] .tab-off { display: none; }
 .tab-active { position: absolute; left: -4px; top: -3px; }
 .tab-label { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--tab-label); }
 .tab[aria-current="page"] .tab-label { color: var(--accent); font-weight: var(--tab-active-weight); }
+
+/* ---------- Pages: search (default), favorites, profile ---------- */
+
+.card-head { position: relative; }
+/* The name is the link to the profile; its hit area covers the photo and title too. */
+.card-link::after { content: ""; position: absolute; inset: 0; }
+
+.title-favorites,
+.profile { display: none; }
+
+body[data-view="favorites"] .location,
+body[data-view="favorites"] .filterbar,
+body[data-view="favorites"] .industries,
+body[data-view="favorites"] .filters,
+body[data-view="favorites"] .results-head,
+body[data-view="favorites"] .cards-break,
+body[data-view="favorites"] .title-search,
+body[data-view="profile"] .app > :not(.profile) { display: none; }
+body[data-view="favorites"] .title-favorites { display: inline; }
+body[data-view="profile"] .profile { display: block; }
+
+.fav-empty { margin: 24px 24px 0; color: var(--card-muted); }
+.fav-empty a,
+.back { color: var(--accent); font-weight: 600; }
+
+/* Profile */
+.profile { padding: 8px 24px 0; }
+.back { display: inline-flex; align-items: center; gap: 2px; margin-left: -6px; line-height: 24px; }
+.back .icon { transform: rotate(90deg); }
+.profile-head { display: flex; gap: 16px; margin-top: 18px; }
+.profile-photo {
+  flex: none;
+  width: 84px;
+  height: 109px;
+  border-radius: 109px;
+  object-fit: cover;
+  font-size: 24px;
+}
+.profile-id { min-width: 0; }
+.profile-flags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  padding: 0 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.pill--demand { background: var(--badge-demand-bg); color: var(--badge-demand-text); }
+.pill--new { background: var(--badge-new-bg); color: var(--badge-new-text); }
+.pill--sample { background: var(--field); color: var(--card-muted); }
+.profile-name { margin: 6px 0 0; font-size: 24px; font-weight: 700; line-height: 32px; color: var(--heading); }
+.profile-title { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--card-muted); }
+.profile-fact { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; font-size: 14px; line-height: 22px; }
+.profile-fact .icon { margin-top: 3px; color: var(--accent); }
+.profile-block { margin-top: 28px; }
+.profile-block h2 { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--heading); }
+.profile-block > p { margin-top: 6px; }
+.profile-block .tags { flex-wrap: wrap; margin-top: 10px; }
+.profile-stub > p { color: var(--card-muted); }
+.profile-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 24px;
+  margin: 8px 0 0;
+}
+.profile-details dt { color: var(--card-muted); }
+.profile-details dd { margin: 0; }
+/* On phones the rate and Contact ride along the bottom of the screen, above the tab bar,
+   until the page is scrolled to the end. */
+.profile-hire {
+  position: sticky;
+  bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 8px 4px var(--card-shadow);
+}
+.profile-rate { font-size: 24px; line-height: 32px; color: var(--heading); }
+.profile-hire .card-terms { display: none; }
+.profile-actions { display: flex; align-items: center; gap: 16px; }
+.profile-actions .contact { width: 150px; }
+
+/* Contact form */
+.contact-dialog {
+  width: min(480px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+}
+.contact-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--heading);
+  font-size: 22px;
+  line-height: 30px;
+  text-align: center;
+}
+.contact-who { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+.contact-photo { flex: none; width: 40px; height: 52px; border-radius: 67px; object-fit: cover; }
+.contact-dialog h2 { font-size: 18px; font-weight: 700; line-height: 26px; color: var(--heading); }
+.contact-sub { font-size: 14px; line-height: 20px; color: var(--card-muted); }
+.form-field { display: block; margin-top: 16px; }
+.form-field > span { display: block; font-size: 14px; line-height: 21px; color: var(--card-muted); }
+.form-field input,
+.form-field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.form-note { margin-top: 14px; font-size: 12px; line-height: 18px; color: var(--card-muted); }
+.form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 20px; margin-top: 20px; }
+.form-actions .contact { width: auto; padding: 0 20px; }
+.button-quiet { font-weight: 600; color: var(--heading); }
+.contact-done > p { margin-top: 8px; }
+.contact-done h2 { padding-right: 40px; outline: none; }
+
+/* Phone favorites: the cards stack down the page instead of scrolling sideways. */
+@media (max-width: 767px) {
+  body[data-view="favorites"] .cards { flex-direction: column; gap: 4px; padding: 0 24px 16px; overflow: visible; }
+  body[data-view="favorites"] .card-item { width: auto; }
+  body[data-view="favorites"] .contact { flex: 1; width: auto; }
+  body[data-view="favorites"] .divider img { width: 100%; }
+}
 
 /* ---------- Tablet and desktop layout ---------- */
 
@@ -450,6 +603,19 @@ a[aria-disabled="true"] { cursor: default; }
     padding: 0 32px;
   }
 
+  .header-link.header-fav { display: flex; align-items: center; gap: 6px; }
+  .header-fav + .header-link { margin-left: 28px; }
+  .header-fav[aria-current="page"] { color: var(--accent); }
+  .fav-count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+  }
   .header-link {
     display: block;
     margin-left: auto;
@@ -736,13 +902,34 @@ a[aria-disabled="true"] { cursor: default; }
   body.results .recommended > h2,
   body.results .cards-break { display: none; }
 
-  body.results .app {
+  /* Results, favorites and profiles are narrower and centred, so the header comes in with them. */
+  body.narrow .app {
     grid-template-columns: minmax(0, 1fr);
     max-width: 1277px;
     margin: 0 auto;
   }
-  /* The results list is narrower and centred, so the header comes in with it. */
-  body.results .site-header { padding: 0 max(32px, (100% - 1213px) / 2); }
+  body.narrow .site-header { padding: 0 max(32px, (100% - 1213px) / 2); }
+
+  /* Favorites: the card grid, full width */
+  body[data-view="favorites"] .recommended { margin-top: 40px; }
+  .fav-empty { margin: 24px 0 0; }
+
+  /* Profile: details on the left, the rate and Contact in a card that stays in view on the right */
+  .profile { padding: 32px 0 0; }
+  .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
+  .profile-head { gap: 24px; margin-top: 24px; }
+  .profile-photo { width: 106px; height: 138px; border-radius: 138px; }
+  .profile-name { font-size: 28px; line-height: 36px; }
+  .profile-title,
+  .profile-fact { font-size: 16px; line-height: 24px; }
+  .profile-block { margin-top: 36px; }
+  .profile-block h2 { font-size: 20px; line-height: 30px; }
+  .profile-block .tags li { height: 22px; font-size: 13px; line-height: 22px; }
+  .profile-hire { display: block; top: 24px; bottom: auto; margin-top: 24px; padding: 24px; border-radius: 16px; }
+  .profile-rate { font-size: 28px; line-height: 36px; }
+  .profile-hire .card-terms { display: block; }
+  .profile-actions { gap: 20px; margin-top: 16px; }
+  .profile-actions .contact { flex: 1; width: auto; }
 
   body.results .filterbar { margin-bottom: 46px; }
 

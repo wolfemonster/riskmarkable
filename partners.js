@@ -173,6 +173,8 @@ const serviceForTag = (tag) =>
 
 const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS].map((partner) => ({
   ...partner,
+  // "chris-de-wolfe": names the partner in profile links (#/partner/chris-de-wolfe) and favorites.
+  id: slug(partner.name),
   services: [...new Set(partner.tags.map(serviceForTag))],
   // "Great Falls, VA 22182, USA" -> "Great Falls, VA": what the Location filter matches on.
   place: (partner.location.match(/^[^,]+, [A-Z]{2}/) || [""])[0],

@@ -21,8 +21,21 @@ The Figma file "Frisk":
 
 Icons and photos in `assets/` are exported from that file.
 
+## Pages
+
+It is one HTML page; the part after `#` in the address picks what shows:
+
+- `#/` — search (the default).
+- `#/favorites` — the partners you have hearted. Favorites are kept in the browser's local storage, so they stay after a reload but do not follow you to another device.
+- `#/partner/<id>` — a partner's profile, opened from the name or photo on a card. The id is the name in lower case with dashes (`#/partner/chris-de-wolfe`).
+
+Favorites, profiles and the contact form are **stubs**, built without a design to follow:
+
+- The profile shows what `partners.js` already holds. "Experience" and "Reviews" are empty placeholders.
+- The Contact button opens a form, but there is nowhere to send it yet. Submitting says so, and nothing typed is sent or kept.
+
 ## Not built yet
 
-Favorites, Contracts, Messages, Profile, "Become a risk partner", the header menu and the Contact button have no destination: the design has no screens for them. On desktop, the search bar, the service chips and all five project filters work. Start date keeps partners who are free to start by the chosen day. Location lists the places partners are in, and is also the "Location" control at the top of the phone layout. The industries are the phone design's (Hospitality, Product, Consumer, Aviation), not the wireframes' placeholder list.
+Contracts, Messages, Profile (your own account), "Become a risk partner" and the header menu have no destination: the design has no screens for them. Sending a contact message needs a backend. On desktop, the search bar, the service chips and all five project filters work. Start date keeps partners who are free to start by the chosen day. Location lists the places partners are in, and is also the "Location" control at the top of the phone layout. The industries are the phone design's (Hospitality, Product, Consumer, Aviation), not the wireframes' placeholder list.
 
 Everyone in `partners.js` after the first two entries is made-up test data, including their engagement type, company size and the day they are free to start (counted from today, so the spread never goes stale); the two design partners have none of these, so they only show under "All types", "All sizes" and "Any dates". Their photos in `assets/people/` are AI-generated faces of people who do not exist, from [Personified](https://allsvgicons.com/personified-free-avatars/) by All SVG Icons, used under its [Free Asset License](https://allsvgicons.com/free-assets-license/). That licence does not allow presenting them as real people, which is why each test card carries a "Sample" label; keep the label for as long as those photos are used.

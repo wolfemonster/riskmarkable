@@ -1,5 +1,6 @@
 // Builds the partner cards from partners.js, then wires up search, the phone's industry chips,
-// the desktop filter column, the desktop results view (filter bar, count, sort) and favorites.
+// the desktop filter column and results view (filter bar, count, sort), and the three stubs:
+// the favorites list (#/favorites), partner profiles (#/partner/<id>) and the contact form.
 
 const list = document.querySelector(".cards");
 const sectionBreak = list.querySelector(".cards-break");
@@ -13,6 +14,12 @@ const filtersButton = document.querySelector(".filters-button");
 const filtersCount = document.querySelector(".filters-count");
 const resultsCount = document.querySelector(".results-count");
 const sortHolder = document.querySelector(".sort");
+const favEmpty = document.querySelector(".fav-empty");
+
+// Which page is showing: "search", "favorites" or "profile". Set by route() from the address.
+let view = "search";
+// On desktop, whether the search page shows the results list (filter column closed).
+let resultsOn = false;
 
 // The three filters that have a field in the filter column and a segment in the results bar.
 // value "" means no filter.
@@ -106,7 +113,11 @@ function buildCard(partner, index) {
 
   if (!partner.test) item.querySelector(".card-sample").remove();
 
-  item.querySelector(".card-name").textContent = partner.name;
+  const link = item.querySelector(".card-link");
+  link.textContent = partner.name;
+  link.href = `#/partner/${partner.id}`;
+  item.querySelector(".fav").dataset.id = partner.id;
+  item.querySelector(".contact").dataset.id = partner.id;
   item.querySelector(".card-role").textContent = partner.title;
   item.querySelector(".card-company").textContent = `@ ${partner.company}`;
   item.querySelector(".card-blurb").textContent = partner.blurb;
@@ -159,7 +170,8 @@ function applyFilters() {
 
   const shown = ordered.filter((item) => {
     const { partner } = item;
-    const match =
+    // The favorites page lists every favorite, whatever the search page's filters say.
+    const match = view === "favorites" ? favorites.has(partner.id) :
       ALL_FILTERS.every(({ key, field }) => !state[key] || partner[field || key] === state[key]) &&
       (!state.start || (partner.available !== "" && partner.available <= state.start)) &&
       (state.services.size === 0 || partner.services.some((service) => state.services.has(service))) &&
@@ -173,7 +185,8 @@ function applyFilters() {
   sectionBreak.hidden = shown.length <= best;
   if (shown.length > best) shown[best].before(sectionBreak);
 
-  noResults.hidden = shown.length > 0;
+  noResults.hidden = shown.length > 0 || view === "favorites";
+  favEmpty.hidden = shown.length > 0 || view !== "favorites";
   resultsCount.textContent = `${shown.length} ${shown.length === 1 ? "result" : "results"}`;
 
   const active =
@@ -437,7 +450,8 @@ serviceButtons.forEach((button) => {
 // the matches as a list; "Filters" opens and closes the column.
 function showResults(on) {
   if (openMenu) openMenu.close();
-  document.body.classList.toggle("results", on);
+  resultsOn = on;
+  paintView();
   filtersButton.setAttribute("aria-expanded", String(!on));
   window.scrollTo(0, 0);
 }
@@ -447,15 +461,207 @@ search.addEventListener("keydown", (event) => {
 });
 filtersButton.addEventListener("click", () => showResults(!document.body.classList.contains("results")));
 
-// Favorite hearts toggle.
-list.addEventListener("click", (event) => {
-  const fav = event.target.closest(".fav");
-  if (fav) fav.setAttribute("aria-pressed", String(fav.getAttribute("aria-pressed") !== "true"));
+// ---------- Favorites ----------
+
+// Kept in this browser only, so they are still there after a reload.
+const FAV_KEY = "riskmarkable:favorites";
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY));
+    return Array.isArray(saved) ? saved.filter((id) => PARTNERS.some((partner) => partner.id === id)) : [];
+  } catch {
+    return [];
+  }
+}
+const favorites = new Set(loadFavorites());
+
+function paintFavorites() {
+  document.querySelectorAll(".fav[data-id]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(favorites.has(button.dataset.id)));
+  });
+  document.querySelectorAll(".fav-count").forEach((count) => {
+    count.textContent = favorites.size;
+    count.hidden = favorites.size === 0;
+  });
+}
+
+function setFavorite(id, on) {
+  if (on) favorites.add(id);
+  else favorites.delete(id);
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+  } catch {
+    // Private windows can refuse storage; the hearts still work until the page closes.
+  }
+  paintFavorites();
+  if (view === "favorites") applyFilters();
+}
+
+document.addEventListener("click", (event) => {
+  const fav = event.target.closest(".fav[data-id]");
+  if (fav) setFavorite(fav.dataset.id, fav.getAttribute("aria-pressed") !== "true");
 });
 
-// "Search" links put the cursor in the search field.
+// ---------- Contact form (a stub: nothing is sent or kept) ----------
+
+const dialog = document.querySelector(".contact-dialog");
+const contactForm = dialog.querySelector(".contact-form");
+const contactDone = dialog.querySelector(".contact-done");
+
+// Fills a photo slot: the <img> when there is a photo, else the initials placeholder.
+function showPhoto(holder, selector, partner) {
+  const [photo, placeholder] = holder.querySelectorAll(selector);
+  photo.hidden = !partner.photo;
+  placeholder.hidden = Boolean(partner.photo);
+  if (partner.photo) photo.src = partner.photo;
+  else placeholder.textContent = initials(partner.name);
+}
+
+function openContact(partner) {
+  contactForm.reset();
+  contactForm.hidden = false;
+  contactDone.hidden = true;
+  showPhoto(dialog, ".contact-photo", partner);
+  dialog.querySelector("#contact-title").textContent = `Contact ${partner.name}`;
+  dialog.querySelector(".contact-sub").textContent = `${partner.title} · $${partner.rate}/hr`;
+  dialog.querySelector(".contact-done-text").textContent =
+    `Messaging isn't connected yet, so nothing went to ${partner.name} and nothing you typed was kept.`;
+  dialog.showModal();
+}
+
+document.addEventListener("click", (event) => {
+  const contact = event.target.closest(".contact[data-id]");
+  if (contact) openContact(PARTNERS.find((partner) => partner.id === contact.dataset.id));
+});
+contactForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  contactForm.reset();
+  contactForm.hidden = true;
+  contactDone.hidden = false;
+  contactDone.querySelector("h2").focus();
+});
+dialog.addEventListener("click", (event) => {
+  // The dialog's own box is its children; a click on the dialog element itself is the backdrop.
+  if (event.target === dialog || event.target.closest("[data-close-dialog], .dialog-close")) dialog.close();
+});
+
+// ---------- Partner profile (a stub) ----------
+
+const profile = document.querySelector(".profile");
+const optionLabel = (key, value) =>
+  FILTERS.find((filter) => filter.key === key).options.find((option) => option.value === value).label;
+const longDate = (iso) =>
+  new Date(`${iso}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+function fillList(listEl, labels) {
+  listEl.replaceChildren(
+    ...labels.map((label) => {
+      const li = document.createElement("li");
+      li.textContent = label;
+      return li;
+    }),
+  );
+}
+
+function showProfile(partner) {
+  showPhoto(profile, ".profile-photo", partner);
+  profile.querySelectorAll("[data-badge]").forEach((pill) => (pill.hidden = pill.dataset.badge !== partner.badge));
+  profile.querySelector(".pill--sample").hidden = !partner.test;
+  profile.querySelector(".profile-name").textContent = partner.name;
+  profile.querySelector(".profile-title").textContent = `${partner.title} @ ${partner.company}`;
+  profile.querySelector(".profile-years span:last-child").textContent =
+    `${partner.years} ${partner.years === 1 ? "year" : "years"} of experience`;
+  const location = profile.querySelector(".profile-location");
+  location.hidden = !partner.location;
+  location.querySelector("span:last-child").textContent = partner.location;
+  profile.querySelector(".profile-about").textContent = `${partner.blurb}.`;
+  profile.querySelector(".profile-rate").textContent = `$${partner.rate}/hr`;
+
+  fillList(profile.querySelector(".profile-tags"), partner.tags);
+  fillList(
+    profile.querySelector(".profile-services"),
+    partner.services.map((service) =>
+      serviceButtons.find((button) => button.dataset.service === service).textContent.trim(),
+    ),
+  );
+
+  const details = [
+    partner.engagement && ["Engagement type", optionLabel("engagement", partner.engagement)],
+    partner.size && ["Client company size", optionLabel("size", partner.size)],
+    partner.available && [
+      "Availability",
+      partner.available <= isoDay(new Date()) ? "Available now" : `From ${longDate(partner.available)}`,
+    ],
+    ["Contracts", "Hourly, retainer or project"],
+  ].filter(Boolean);
+  profile.querySelector(".profile-details").replaceChildren(
+    ...details.flatMap(([term, value]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = term;
+      const dd = document.createElement("dd");
+      dd.textContent = value;
+      return [dt, dd];
+    }),
+  );
+
+  profile.querySelector(".contact").dataset.id = partner.id;
+  const fav = profile.querySelector(".fav");
+  fav.dataset.id = partner.id;
+  fav.setAttribute("aria-label", `Favorite ${partner.name}`);
+  paintFavorites();
+}
+
+// ---------- Pages ----------
+
+const siteTitle = document.title;
+// The list page a profile's "Back" link returns to, and how far down the search page was.
+let listView = "search";
+let searchScroll = 0;
+
+function paintView() {
+  document.body.dataset.view = view;
+  document.body.classList.toggle("results", view === "search" && resultsOn);
+  // Results, favorites and profiles sit in a narrower, centred column.
+  document.body.classList.toggle("narrow", view !== "search" || resultsOn);
+}
+
+function route() {
+  const hash = location.hash;
+  const partner = hash.startsWith("#/partner/")
+    ? PARTNERS.find((p) => p.id === decodeURIComponent(hash.slice("#/partner/".length)))
+    : null;
+  const next = partner ? "profile" : hash === "#/favorites" ? "favorites" : "search";
+
+  if (openMenu) openMenu.close();
+  if (dialog.open) dialog.close();
+  if (view === "search" && next !== "search") searchScroll = window.scrollY;
+  view = next;
+  if (view !== "profile") listView = view;
+  paintView();
+
+  document.querySelectorAll("[data-view-link]").forEach((link) => {
+    if (link.dataset.viewLink === listView) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+
+  if (view === "profile") {
+    showProfile(partner);
+    const back = profile.querySelector(".back");
+    back.href = listView === "favorites" ? "#/favorites" : "#/";
+    back.querySelector(".back-text").textContent = listView === "favorites" ? "Back to favorites" : "Back to search";
+    document.title = `${partner.name} · ${siteTitle}`;
+  } else {
+    applyFilters();
+    document.title = view === "favorites" ? `Favorites · ${siteTitle}` : siteTitle;
+  }
+  window.scrollTo(0, view === "search" ? searchScroll : 0);
+}
+window.addEventListener("hashchange", route);
+
+// The phone's "Search" tab: back to the search page, or straight to the field when already there.
 document.querySelectorAll("[data-focus-search]").forEach((link) => {
   link.addEventListener("click", (event) => {
+    if (view !== "search") return;
     event.preventDefault();
     search.focus();
   });
@@ -483,4 +689,5 @@ window.addEventListener("resize", () => {
   }
 });
 
-applyFilters();
+paintFavorites();
+route();

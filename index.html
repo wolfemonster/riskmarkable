@@ -18,10 +18,15 @@
 
   <!-- Header: the logo everywhere; the link and menu only on tablet and desktop -->
   <header class="site-header">
-    <a class="logo" href="./" aria-label="Riskmarkable home">
+    <a class="logo" href="#/" aria-label="Riskmarkable home">
       <img class="logo-dot" src="assets/logo-dot.svg" alt="" width="19" height="19">
       <span class="logo-arrow"><span class="logo-arrow-turn"><span class="logo-arrow-box"><img src="assets/logo-arrow.svg" alt=""></span></span></span>
       <span class="logo-word">Riskmarkable</span>
+    </a>
+    <a class="header-link header-fav" href="#/favorites" data-view-link="favorites">
+      <span class="icon" style="--icon:url(assets/heart.svg);--s:18px"></span>
+      <span>Favorites</span>
+      <span class="fav-count" hidden></span>
     </a>
     <a class="header-link" aria-disabled="true">Become a risk partner</a>
     <span class="menu" role="img" aria-label="Menu and account">
@@ -179,7 +184,7 @@
       </aside>
 
     <section class="recommended" aria-labelledby="recommended-title">
-      <h2 id="recommended-title"><span class="phone-only">Recommended for you</span><span class="desk-only">Best match</span></h2>
+      <h2 id="recommended-title"><span class="title-search"><span class="phone-only">Recommended for you</span><span class="desk-only">Best match</span></span><span class="title-favorites">Favorites</span></h2>
       <div class="results-head">
         <p class="results-count" aria-live="polite"></p>
         <div class="sort">
@@ -190,21 +195,118 @@
         <li class="cards-break" hidden><h2>All recommendations</h2></li>
       </ul>
       <p class="no-results" hidden>No matches</p>
+      <p class="fav-empty" hidden>No favorites yet. Tap the heart on a partner to keep them here. <a href="#/">Find partners</a></p>
       <p class="sample-note">Profiles marked Sample are made-up test data with AI-generated photos.</p>
+    </section>
+
+    <!-- Partner profile (#/partner/<id>): a first stub, filled in by app.js -->
+    <section class="profile" aria-labelledby="profile-name">
+      <a class="back" href="#/"><span class="icon" style="--icon:url(assets/chevron-down-light.svg);--s:24px"></span><span class="back-text">Back to search</span></a>
+      <div class="profile-layout">
+        <div class="profile-main">
+          <header class="profile-head">
+            <img class="profile-photo" alt="" width="106" height="138">
+            <span class="profile-photo avatar--initials" aria-hidden="true"></span>
+            <div class="profile-id">
+              <p class="profile-flags">
+                <span class="pill pill--demand" data-badge="demand">High demand</span>
+                <span class="pill pill--new" data-badge="new">New to business</span>
+                <span class="pill pill--sample" title="Made-up test profile with an AI-generated photo">Sample</span>
+              </p>
+              <h1 class="profile-name" id="profile-name"></h1>
+              <p class="profile-title"></p>
+              <p class="profile-fact profile-years"><span class="icon" style="--icon:url(assets/desk-star.svg);--s:16px"></span><span></span></p>
+              <p class="profile-fact profile-location"><span class="icon" style="--icon:url(assets/desk-pin-small.svg);--s:16px"></span><span></span></p>
+            </div>
+          </header>
+          <section class="profile-block">
+            <h2>About</h2>
+            <p class="profile-about"></p>
+          </section>
+          <section class="profile-block">
+            <h2>Industries &amp; Specialties</h2>
+            <ul class="tags profile-tags"></ul>
+          </section>
+          <section class="profile-block">
+            <h2>Services</h2>
+            <ul class="tags profile-services"></ul>
+          </section>
+          <section class="profile-block">
+            <h2>Working together</h2>
+            <dl class="profile-details"></dl>
+          </section>
+          <section class="profile-block profile-stub">
+            <h2>Experience</h2>
+            <p>Work history will show here.</p>
+          </section>
+          <section class="profile-block profile-stub">
+            <h2>Reviews</h2>
+            <p>Client reviews will show here.</p>
+          </section>
+        </div>
+        <aside class="profile-hire" aria-label="Hire">
+          <div class="profile-price">
+            <p class="profile-rate"></p>
+            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
+          </div>
+          <div class="profile-actions">
+            <button class="contact" type="button">
+              <img src="assets/contact.svg" alt="" width="15" height="15">
+              <span>Contact</span>
+            </button>
+            <button class="fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 
+  <!-- Contact form, opened by any Contact button. A stub: nothing is sent or kept. -->
+  <dialog class="contact-dialog" aria-labelledby="contact-title">
+    <button class="dialog-close" type="button" aria-label="Close">&times;</button>
+    <form class="contact-form">
+      <div class="contact-who">
+        <img class="contact-photo" alt="" width="40" height="52">
+        <span class="contact-photo avatar--initials" aria-hidden="true"></span>
+        <div>
+          <h2 id="contact-title"></h2>
+          <p class="contact-sub"></p>
+        </div>
+      </div>
+      <label class="form-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required autofocus></label>
+      <label class="form-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="form-field"><span>What do you need help with?</span><textarea name="message" rows="4" required></textarea></label>
+      <p class="form-note">Preview only: messaging isn't connected yet, so nothing is sent or saved.</p>
+      <div class="form-actions">
+        <button class="button-quiet" type="button" data-close-dialog>Cancel</button>
+        <button class="contact" type="submit">Send message</button>
+      </div>
+    </form>
+    <div class="contact-done" hidden>
+      <h2 tabindex="-1">Nothing was sent</h2>
+      <p class="contact-done-text"></p>
+      <div class="form-actions">
+        <button class="contact" type="button" data-close-dialog>Close</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Phone tab bar -->
   <nav class="tabbar" aria-label="Sections">
-    <a class="tab" href="#search" aria-current="page" data-focus-search>
+    <a class="tab" href="#/" aria-current="page" data-view-link="search" data-focus-search>
       <span class="tab-icon">
         <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
-        <img src="assets/nav-search.svg" alt="" width="24" height="24">
+        <img class="tab-on" src="assets/nav-search.svg" alt="" width="24" height="24">
+        <span class="tab-off icon" style="--icon:url(assets/nav-search.svg);--s:24px"></span>
       </span>
       <span class="tab-label">Search</span>
     </a>
-    <a class="tab" aria-disabled="true">
-      <span class="tab-icon"><picture><source srcset="assets/nav-heart-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-heart-light.svg" alt="" width="24" height="24"></picture></span>
+    <a class="tab" href="#/favorites" data-view-link="favorites">
+      <span class="tab-icon">
+        <picture class="tab-active"><source srcset="assets/nav-active-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-active-light.svg" alt="" width="30" height="30"></picture>
+        <span class="tab-on icon" style="--icon:url(assets/nav-heart-light.svg);--s:24px"></span>
+        <picture class="tab-off"><source srcset="assets/nav-heart-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/nav-heart-light.svg" alt="" width="24" height="24"></picture>
+      </span>
       <span class="tab-label">Favorites</span>
     </a>
     <a class="tab" aria-disabled="true">
@@ -235,7 +337,7 @@
         <header class="card-head">
           <img class="avatar" alt="" width="40" height="52">
           <span class="avatar avatar--initials" aria-hidden="true"></span>
-          <h3 class="card-name"></h3>
+          <h3 class="card-name"><a class="card-link"></a></h3>
           <p class="card-title"><span class="card-role"></span><br><span class="card-company"></span></p>
           <p class="card-fact card-years"><span class="icon" style="--icon:url(assets/desk-star.svg);--s:16px"></span><span></span></p>
           <p class="card-fact card-location"><span class="icon" style="--icon:url(assets/desk-pin-small.svg);--s:16px"></span><span></span></p>
