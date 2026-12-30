@@ -91,7 +91,44 @@ a[aria-disabled="true"] { cursor: default; }
 
 /* ---------- Phone layout (as designed) ---------- */
 
-.site-header,
+/* Header: on phones just the logo; the link and menu join it on wider screens */
+.site-header {
+  display: flex;
+  align-items: center;
+  height: calc(60px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 24px 0;
+}
+
+.logo { position: relative; flex: none; width: 198px; height: 32px; }
+.logo-dot { position: absolute; left: 0; top: 7px; }
+.logo-arrow {
+  position: absolute;
+  left: 18px;
+  top: 6px;
+  width: 18px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-arrow-turn { flex: none; transform: rotate(90deg); }
+.logo-arrow-box { display: block; position: relative; width: 21px; height: 18px; }
+.logo-arrow-box img { position: absolute; left: 3.52%; right: 3.52%; top: 5.47%; bottom: 0; }
+.logo-word {
+  position: absolute;
+  left: 36px;
+  top: 0;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 28.235px;
+  line-height: normal;
+  letter-spacing: -2px;
+  white-space: nowrap;
+  color: var(--heading);
+}
+
+.header-link,
+.menu,
 .filters,
 .search-go,
 .desk-only,
@@ -118,7 +155,7 @@ a[aria-disabled="true"] { cursor: default; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 39px 24px 0;
+  padding: 10px 24px 0;
 }
 .location-label { color: var(--location-label); }
 .location-value {
@@ -386,41 +423,12 @@ a[aria-disabled="true"] { cursor: default; }
 
   /* Header */
   .site-header {
-    display: flex;
-    align-items: center;
     height: 82px;
     padding: 0 clamp(32px, 7.57vw, 109px) 0 clamp(32px, 7.43vw, 107px);
   }
 
-  .logo { position: relative; flex: none; width: 198px; height: 32px; }
-  .logo-dot { position: absolute; left: 0; top: 7px; }
-  .logo-arrow {
-    position: absolute;
-    left: 18px;
-    top: 6px;
-    width: 18px;
-    height: 21px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .logo-arrow-turn { flex: none; transform: rotate(90deg); }
-  .logo-arrow-box { display: block; position: relative; width: 21px; height: 18px; }
-  .logo-arrow-box img { position: absolute; left: 3.52%; right: 3.52%; top: 5.47%; bottom: 0; }
-  .logo-word {
-    position: absolute;
-    left: 36px;
-    top: 0;
-    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
-    font-weight: 700;
-    font-size: 28.235px;
-    line-height: normal;
-    letter-spacing: -2px;
-    white-space: nowrap;
-    color: var(--heading);
-  }
-
   .header-link {
+    display: block;
     margin-left: auto;
     font-size: 14px;
     font-weight: 600;
