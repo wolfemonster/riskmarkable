@@ -437,9 +437,10 @@ a[aria-disabled="true"] { cursor: default; }
   .desk-only { display: inline; }
 
   /* Header */
+  /* The logo and menu line up with the left and right edges of the content below. */
   .site-header {
     height: 82px;
-    padding: 0 clamp(32px, 7.57vw, 109px) 0 clamp(32px, 7.43vw, 107px);
+    padding: 0 32px;
   }
 
   .header-link {
@@ -691,6 +692,8 @@ a[aria-disabled="true"] { cursor: default; }
     max-width: 1277px;
     margin: 0 auto;
   }
+  /* The results list is narrower and centred, so the header comes in with it. */
+  body.results .site-header { padding: 0 max(32px, (100% - 1213px) / 2); }
 
   body.results .filterbar {
     position: relative;
