@@ -16,8 +16,8 @@ Then open <http://localhost:8765>.
 
 The Figma file "Frisk":
 
-- **Phones** follow the two "Designs" frames (light and dark). The page picks light or dark from the system setting.
-- **Tablet and desktop** (768px and wider) take their structure from the desktop wireframes ("Search 3" in the wireframe section: search bar on top, service and project filters on the left, "Best match" and "All recommendations" cards on the right; and "Search 4": the results view, with the filters in one bar, a result count, a sort menu and, from 1200px wide, one partner per row) and their look from the phone design. The search button or Enter opens the results view; its "Filters" button goes back. The Riskmarkable logo comes from the "References" page.
+- **Phones** follow the two "Designs" frames (light and dark). The page picks light or dark from the system setting. Tablet and desktop always use the light look for now.
+- **Tablet and desktop** (768px and wider) take their structure from the desktop wireframes and their look from the phone design. One bar across the top holds free search, the Type, Industry and Company size menus, the search button and "Filters". "Filters" opens and closes the filter column on the left; with it open the partners are cards under "Best match" and "All recommendations" ("Search 3" in the wireframe section), and with it closed (or after the search button or Enter) they are a list with a result count and a sort menu, one partner per row from 1200px wide ("Search 4"). The Riskmarkable logo comes from the "References" page.
 
 Icons and photos in `assets/` are exported from that file.
 

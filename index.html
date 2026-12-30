@@ -6,8 +6,8 @@
   <title>Riskmarkable</title>
   <meta name="description" content="Riskmarkable connects businesses with trusted risk management partners.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark) and (max-width: 767px)">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/logo-dot.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,24 +43,23 @@
         </label>
       </div>
 
-      <label class="search">
-        <img class="search-glass" src="assets/search-field.svg" alt="" width="24" height="24">
-        <input class="opsz-9" id="search" type="search" placeholder="Search for Risk Mitigaters" aria-label="Search for Risk Mitigaters" autocomplete="off">
-        <button class="search-go" type="button" aria-label="Show results">
-          <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
-        </button>
-      </label>
-
-      <!-- Desktop results view: the chosen filters in one bar (built by app.js) -->
-      <div class="filterbar" role="group" aria-label="Filters">
+      <!-- Search and filters. Phones show only the search field. From 768px it is one bar:
+           free search, three filter menus (added by app.js), the search button and Filters,
+           which shows or hides the filter column. -->
+      <div class="filterbar" role="group" aria-label="Search and filters">
         <div class="filterbar-main">
-          <button class="search-go" type="button" aria-label="Update results" data-close-menus>
+          <label class="search">
+            <img class="search-glass" src="assets/search-field.svg" alt="" width="24" height="24">
+            <span class="seg-label search-label">Search</span>
+            <input class="opsz-9" id="search" type="search" placeholder="Search for Risk Mitigaters" aria-label="Search for Risk Mitigaters" autocomplete="off">
+          </label>
+          <button class="search-go" type="button" aria-label="Show results">
             <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
           </button>
         </div>
-        <button class="filters-button" type="button">
+        <button class="filters-button" type="button" aria-expanded="true" aria-controls="filters">
           <span class="icon" style="--icon:url(assets/desk-adjustments.svg);--s:24px"></span>
-          <span>Filters</span>
+          <span class="filters-text">Filters</span>
           <span class="filters-count" hidden></span>
         </button>
       </div>
@@ -120,7 +119,7 @@
       </section>
 
       <!-- Desktop filter column (hidden on phones) -->
-      <aside class="filters" aria-label="Filters">
+      <aside class="filters" id="filters" aria-label="Filters">
         <section aria-labelledby="services-title">
           <h2 id="services-title">What services are you looking for?</h2>
           <ul class="services">

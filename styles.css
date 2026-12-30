@@ -35,7 +35,8 @@
   --tabbar-height: 69px;
 }
 
-@media (prefers-color-scheme: dark) {
+/* Dark is for phones only for now: tablet and desktop always use the light look. */
+@media (prefers-color-scheme: dark) and (max-width: 767px) {
   :root {
     --bg: #0a0a0a;
     --text: #e3e3e3;
@@ -130,7 +131,9 @@ a[aria-disabled="true"] { cursor: default; }
 .header-link,
 .menu,
 .filters,
-.filterbar,
+.seg,
+.filters-button,
+.search-label,
 .results-head,
 .scrim,
 .search-go,
@@ -180,6 +183,10 @@ a[aria-disabled="true"] { cursor: default; }
   cursor: pointer;
   font-size: 16px;
 }
+
+/* On phones the bar's wrappers step aside and leave just the search field. */
+.filterbar,
+.filterbar-main { display: contents; }
 
 .search {
   display: flex;
@@ -475,7 +482,9 @@ a[aria-disabled="true"] { cursor: default; }
     color: #ffffff;
   }
 
-  /* Page grid: search across the top, filters left, partners right */
+  :root { color-scheme: light; }
+
+  /* Page grid: search and filter bar across the top, filters left, partners right */
   .app {
     display: grid;
     grid-template-columns: clamp(240px, 21.3vw, 307px) minmax(0, 1fr);
@@ -484,17 +493,58 @@ a[aria-disabled="true"] { cursor: default; }
     padding: 0 32px 80px;
   }
 
-  .search {
+  /* One bar: free search, the three filter menus, the search button, then Filters. */
+  .filterbar {
     grid-column: 1 / -1;
+    position: relative;
+    z-index: 30;
     justify-self: center;
-    gap: 16px;
-    width: min(849px, 100%);
-    height: 64px;
-    margin: 29px 0 54px;
-    padding: 0 8px 0 28px;
-    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    width: min(1040px, 100%);
+    height: 78px;
+    margin: 29px 0 50px;
+    padding-right: 28px;
+    border-radius: 39px;
+    background: var(--field);
   }
-  .search input { font-size: 18px; }
+  .filterbar-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 78px;
+    padding-right: 24px;
+    border-radius: 39px;
+    background: var(--card);
+    box-shadow: 0 0 8px 4px var(--card-shadow);
+  }
+  .search {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    height: 78px;
+    margin: 0;
+    padding: 0 24px 0 31px;
+    border-radius: 39px;
+    background: none;
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .search:focus-within { outline-offset: -2px; background: var(--tag-bg); }
+  .search-label { display: block; }
+  .search input {
+    flex: none;
+    height: 21px;
+    font-weight: 600;
+    color: var(--heading);
+    text-overflow: ellipsis;
+  }
+  .search input::placeholder { font-weight: 400; }
   .search-go {
     flex: none;
     display: flex;
@@ -680,9 +730,8 @@ a[aria-disabled="true"] { cursor: default; }
   .no-results { margin: 24px 0 0; }
   .sample-note { margin: 28px 0 0; }
 
-  /* ----- Results view (wireframe "Search 4"): body.results swaps the search bar and filter
-     column for one filter bar, a result count and a sort menu ----- */
-  body.results .search,
+  /* ----- Results view (wireframe "Search 4"): body.results hides the filter column and shows
+     a result count, a sort menu and the partners as a list ----- */
   body.results .filters,
   body.results .recommended > h2,
   body.results .cards-break { display: none; }
@@ -695,33 +744,13 @@ a[aria-disabled="true"] { cursor: default; }
   /* The results list is narrower and centred, so the header comes in with it. */
   body.results .site-header { padding: 0 max(32px, (100% - 1213px) / 2); }
 
-  body.results .filterbar {
-    position: relative;
-    z-index: 30;
-    justify-self: center;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    max-width: 100%;
-    height: 78px;
-    margin: 56px 0 46px;
-    padding-right: 28px;
-    border-radius: 39px;
-    background: var(--field);
-  }
-  .filterbar-main {
-    display: flex;
-    align-items: center;
-    height: 78px;
-    padding-right: 24px;
-    border-radius: 39px;
-    background: var(--card);
-    box-shadow: 0 0 8px 4px var(--card-shadow);
-  }
-  .seg { position: relative; display: flex; align-items: center; height: 100%; }
-  .seg + .seg::before { content: ""; width: 1px; height: 46px; background: var(--divider); }
+  body.results .filterbar { margin-bottom: 46px; }
+
+  .seg { position: relative; flex: none; display: flex; align-items: center; height: 100%; }
+  .seg::before { content: ""; width: 1px; height: 46px; background: var(--divider); }
   .seg.is-open::before,
-  .seg.is-open + .seg::before { visibility: hidden; }
+  .seg.is-open + .seg::before,
+  .search:focus-within + .seg::before { visibility: hidden; }
   .seg-button {
     display: flex;
     flex-direction: column;
@@ -735,12 +764,12 @@ a[aria-disabled="true"] { cursor: default; }
     line-height: 21px;
     white-space: nowrap;
   }
-  .seg:first-child .seg-button { padding-left: 31px; }
   .seg.is-open .seg-button { background: var(--tag-bg); }
   .seg-label { color: var(--location-label); }
   .seg-value { display: flex; align-items: center; gap: 5px; font-weight: 600; color: var(--heading); }
   .seg.is-set .seg-value { color: var(--tag-text); }
   .filterbar .search-go { margin-left: 7px; }
+  .filters-button[aria-expanded="true"] { background: var(--tag-bg); box-shadow: none; color: var(--tag-text); }
 
   .filters-button {
     position: relative;
@@ -857,13 +886,17 @@ a[aria-disabled="true"] { cursor: default; }
   body.results .cards { margin-top: 0; }
 }
 
-/* Slim tablets: tighten the filter bar so it fits. */
-@media (min-width: 768px) and (max-width: 859px) {
-  .seg-button,
-  .seg:first-child .seg-button { padding: 0 16px; }
-  body.results .filterbar { gap: 10px; padding-right: 14px; }
+/* Tablets: tighten the bar so the search field keeps some room. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .seg-button { padding: 0 16px; }
+  .search { padding: 0 12px 0 22px; }
+  .filterbar { gap: 10px; padding-right: 14px; }
   .filterbar-main { padding-right: 14px; }
   .filters-button { padding: 0 14px; }
+}
+/* Slim tablets: Filters shrinks to its icon. */
+@media (min-width: 768px) and (max-width: 859px) {
+  .filters-text { display: none; }
 }
 
 /* Results as full-width rows, once there is room for three columns of detail. */

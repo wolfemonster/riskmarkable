@@ -321,9 +321,7 @@ function createMenu(holder, button, options, { dims, onPick }) {
 }
 
 document.addEventListener("click", (event) => {
-  if (openMenu && (!openMenu.holder.contains(event.target) || event.target.closest("[data-close-menus]"))) {
-    openMenu.close();
-  }
+  if (openMenu && !openMenu.holder.contains(event.target)) openMenu.close();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && openMenu) openMenu.close(true);
@@ -435,18 +433,19 @@ serviceButtons.forEach((button) => {
   });
 });
 
-// Desktop: the search button (or Enter) swaps the home view for the results list;
-// "Filters" goes back to the filter column.
+// Desktop: the bar stays put. The search button (or Enter) closes the filter column and shows
+// the matches as a list; "Filters" opens and closes the column.
 function showResults(on) {
   if (openMenu) openMenu.close();
   document.body.classList.toggle("results", on);
+  filtersButton.setAttribute("aria-expanded", String(!on));
   window.scrollTo(0, 0);
 }
-document.querySelector(".search .search-go").addEventListener("click", () => showResults(true));
+barSearch.addEventListener("click", () => showResults(true));
 search.addEventListener("keydown", (event) => {
   if (event.key === "Enter") showResults(true);
 });
-filtersButton.addEventListener("click", () => showResults(false));
+filtersButton.addEventListener("click", () => showResults(!document.body.classList.contains("results")));
 
 // Favorite hearts toggle.
 list.addEventListener("click", (event) => {
@@ -458,7 +457,6 @@ list.addEventListener("click", (event) => {
 document.querySelectorAll("[data-focus-search]").forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
-    showResults(false);
     search.focus();
   });
 });
@@ -466,9 +464,11 @@ document.querySelectorAll("[data-focus-search]").forEach((link) => {
 // The search field is worded differently on phone and desktop.
 const desktop = window.matchMedia("(min-width: 768px)");
 function labelSearch() {
-  const text = desktop.matches ? "Search service options and specific providers" : "Search for Risk Mitigaters";
-  search.placeholder = text;
-  search.setAttribute("aria-label", text);
+  search.placeholder = desktop.matches ? "Services or providers" : "Search for Risk Mitigaters";
+  search.setAttribute(
+    "aria-label",
+    desktop.matches ? "Search service options and specific providers" : "Search for Risk Mitigaters",
+  );
 }
 desktop.addEventListener("change", labelSearch);
 labelSearch();
