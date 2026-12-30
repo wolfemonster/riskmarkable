@@ -425,6 +425,7 @@
           <section class="profile-card profile-services" aria-labelledby="offers-title">
             <h2 id="offers-title">Services</h2>
             <ul class="offers"></ul>
+            <button class="button-outline book" type="button">Book service</button>
           </section>
 
           <section class="profile-card profile-availability" aria-labelledby="availability-title">
@@ -475,11 +476,12 @@
       </div>
       <label class="form-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required autofocus></label>
       <label class="form-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="form-field contact-service" hidden><span>Service</span><select name="service"></select></label>
       <label class="form-field"><span>What do you need help with?</span><textarea name="message" rows="4" required></textarea></label>
       <p class="form-note">Preview only: messaging isn't connected yet, so nothing is sent or saved.</p>
       <div class="form-actions">
         <button class="button-quiet" type="button" data-close-dialog>Cancel</button>
-        <button class="contact" type="submit">Send message</button>
+        <button class="contact contact-send" type="submit">Send message</button>
       </div>
     </form>
     <div class="contact-done" hidden>

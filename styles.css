@@ -1087,7 +1087,22 @@ body[data-view="profile"] .profile { display: block; }
 }
 
 /* Services: what the partner sells and for how much */
+.profile-services { display: flex; flex-direction: column; }
 .offers { margin-top: -2px; }
+/* An outlined button: the quieter partner to the filled Contact button */
+.button-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 49px;
+  border: 1.5px solid var(--accent);
+  border-radius: 24.5px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.button-outline:hover { background: var(--tag-bg); }
+.book { margin: auto 24px 24px 0; }
 .offer {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;

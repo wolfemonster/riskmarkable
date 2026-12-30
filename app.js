@@ -583,12 +583,21 @@ function showPhoto(holder, selector, partner) {
   else placeholder.textContent = initials(partner.name);
 }
 
-function openContact(partner) {
+// With `booking`, the same form asks which of the partner's services to book.
+function openContact(partner, booking = false) {
   contactForm.reset();
   contactForm.hidden = false;
   contactDone.hidden = true;
   showPhoto(dialog, ".contact-photo", partner);
-  dialog.querySelector("#contact-title").textContent = `Contact ${partner.name}`;
+  const service = dialog.querySelector(".contact-service");
+  service.hidden = !booking;
+  service.querySelector("select").replaceChildren(
+    ...partner.offers.map((offer) => new Option(`${offer.name} · $${offer.price} ${offer.unit}`, offer.name)),
+  );
+  dialog.querySelector(".contact-send").textContent = booking ? "Send request" : "Send message";
+  dialog.querySelector("#contact-title").textContent = booking
+    ? `Book a service with ${partner.name.split(" ")[0]}`
+    : `Contact ${partner.name}`;
   dialog.querySelector(".contact-sub").textContent = `${partner.title} · $${partner.rate}/hr`;
   dialog.querySelector(".contact-done-text").textContent =
     `Messaging isn't connected yet, so nothing went to ${partner.name} and nothing you typed was kept.`;
@@ -598,6 +607,8 @@ function openContact(partner) {
 document.addEventListener("click", (event) => {
   const contact = event.target.closest(".contact[data-id]");
   if (contact) openContact(PARTNERS.find((partner) => partner.id === contact.dataset.id));
+  const book = event.target.closest(".book[data-id]");
+  if (book) openContact(PARTNERS.find((partner) => partner.id === book.dataset.id), true);
 });
 contactForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -711,6 +722,7 @@ function showProfile(partner) {
 
   const contact = profile.querySelector(".contact");
   contact.dataset.id = partner.id;
+  profile.querySelector(".book").dataset.id = partner.id;
   contact.textContent = `Contact ${partner.name.split(" ")[0]}`;
   const fav = profile.querySelector(".fav");
   fav.dataset.id = partner.id;

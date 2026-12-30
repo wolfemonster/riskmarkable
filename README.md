@@ -40,7 +40,7 @@ Favorites, Contracts, Messages, Profile and the contact form are **stubs**, buil
 - Everyone else's prices are worked out from their hourly rate. Test partners get a made-up work history and made-up reviews. Brian Wobensmith's location (Arlington, VA) and work history are placeholders too: the design gives him neither.
 - Availability is worked out, not booked: weekdays from the day the partner can start, in a pattern fixed per partner and week.
 - "Resume" has no file behind it yet and is greyed out.
-- The Contact button opens a form, but there is nowhere to send it yet. Submitting says so, and nothing typed is sent or kept.
+- The Contact button opens a form, but there is nowhere to send it yet. Submitting says so, and nothing typed is sent or kept. "Book service" on a profile's Services card opens the same form with a menu of that partner's services; it is not in the Figma frame.
 
 ## Not built yet
 
