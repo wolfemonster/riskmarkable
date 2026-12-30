@@ -11,7 +11,7 @@
   <link rel="icon" href="assets/logo-dot.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -72,7 +72,7 @@
             <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
           </button>
         </div>
-        <button class="filters-button" type="button" aria-expanded="true" aria-controls="filters">
+        <button class="filters-button" type="button" aria-expanded="false" aria-controls="filters">
           <span class="icon" style="--icon:url(assets/desk-adjustments.svg);--s:24px"></span>
           <span class="filters-text">Filters</span>
           <span class="filters-count" hidden></span>
@@ -133,10 +133,16 @@
         </ul>
       </section>
 
-      <!-- Desktop filter column (hidden on phones) -->
-      <aside class="filters" id="filters" aria-label="Filters">
+      <!-- The rest of the filters, opened by the "Filters" button: a panel under the search bar
+           on tablet and desktop, a sheet over the page on phones -->
+      <dialog class="filters" id="filters" aria-labelledby="filters-title">
+        <div class="filters-head">
+          <h2 id="filters-title">Filters</h2>
+          <button class="dialog-close filters-close" type="button" aria-label="Close filters">&times;</button>
+        </div>
+        <div class="filters-body">
         <section aria-labelledby="services-title">
-          <h2 id="services-title">What services are you looking for?</h2>
+          <h3 id="services-title">What services are you looking for?</h3>
           <ul class="services">
           <li><button class="service" type="button" data-service="consulting" aria-pressed="false">
             <span class="icon" style="--icon:url(assets/service-consulting.svg);--s:24px"></span>
@@ -161,19 +167,19 @@
           </ul>
         </section>
         <section aria-labelledby="project-title">
-          <h2 id="project-title">Tell us about your project</h2>
+          <h3 id="project-title">Tell us about your project</h3>
           <ul class="fields">
-          <li class="field field--select">
+          <li class="field field--select field--in-bar">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-globe.svg);--s:20px;--box:20px"></span>Industry</span>
             <span class="field-value" data-filter-value="industry">Any industry</span>
             <select data-filter="industry" aria-label="Industry"></select>
           </li>
-          <li class="field field--select">
+          <li class="field field--select field--in-bar">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-phone.svg);--s:16px;--box:20px"></span>Engagement type</span>
             <span class="field-value" data-filter-value="engagement">All types</span>
             <select data-filter="engagement" aria-label="Engagement type"></select>
           </li>
-          <li class="field field--select">
+          <li class="field field--select field--in-bar">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-users.svg);--s:20px;--box:20px"></span>Company size</span>
             <span class="field-value" data-filter-value="size">All sizes</span>
             <select data-filter="size" aria-label="Company size"></select>
@@ -191,7 +197,12 @@
           </li>
           </ul>
         </section>
-      </aside>
+        </div>
+        <div class="filters-foot">
+          <button class="filters-clear" type="button">Clear all</button>
+          <button class="filters-done" type="button">Show partners</button>
+        </div>
+      </dialog>
 
     <section class="recommended" aria-labelledby="recommended-title">
       <h2 id="recommended-title"><span class="title-search"><span class="phone-only">Recommended for you</span><span class="desk-only">Best match</span></span><span class="title-favorites">Favorites</span></h2>
@@ -220,12 +231,34 @@
       </div>
     </section>
     <section class="stub" data-page="messages" aria-labelledby="messages-title" hidden>
-      <h1 id="messages-title">Messages</h1>
-      <div class="stub-empty">
-        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:28px"></span></span>
-        <h2>No messages yet</h2>
-        <p>Conversations with partners will show here. Messaging isn't connected yet, so the Contact form doesn't send anything.</p>
-        <a class="contact stub-action" href="#/">Find partners</a>
+      <h1 id="messages-title">Messages <span class="pill pill--sample" title="Made-up conversations with made-up partners">Sample</span></h1>
+      <!-- A sample inbox: messaging isn't connected, so these conversations are made up and
+           the reply box is switched off. -->
+      <div class="inbox">
+        <ul class="inbox-list" aria-label="Conversations"></ul>
+        <div class="inbox-pane">
+          <div class="inbox-empty">
+            <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:28px"></span></span>
+            <h2>Select a conversation</h2>
+            <p>Pick a conversation to read it. These are sample messages: messaging isn't connected yet, so nothing here was sent or received.</p>
+          </div>
+          <article class="thread" aria-labelledby="thread-name" hidden>
+            <header class="thread-head">
+              <button class="thread-back" type="button" aria-label="Back to conversations"><img src="assets/profile-arrow-left.svg" alt="" width="20" height="20"></button>
+              <img class="thread-photo" alt="" width="40" height="52">
+              <div class="thread-who">
+                <h2 class="thread-name" id="thread-name"></h2>
+                <p class="thread-title"></p>
+              </div>
+              <a class="thread-profile" href="#/">View profile</a>
+            </header>
+            <ol class="thread-messages"></ol>
+            <form class="thread-compose">
+              <input type="text" aria-label="Message" placeholder="Messaging isn't connected yet" disabled>
+              <button type="submit" disabled>Send</button>
+            </form>
+          </article>
+        </div>
       </div>
     </section>
     <section class="stub" data-page="account" aria-labelledby="account-title" hidden>
@@ -245,62 +278,61 @@
 
     <!-- Partner profile (#/partner/<id>): a first stub, filled in by app.js -->
     <section class="profile" aria-labelledby="profile-name">
-      <a class="back" href="#/"><span class="icon" style="--icon:url(assets/chevron-down-light.svg);--s:24px"></span><span class="back-text">Back to search</span></a>
+      <a class="back" href="#/"><img src="assets/profile-arrow-left.svg" alt="" width="20" height="20"><span class="back-text">Back to all results</span></a>
       <div class="profile-layout">
-        <div class="profile-main">
-          <header class="profile-head">
-            <img class="profile-photo" alt="" width="106" height="138">
+        <div class="profile-side">
+          <div class="profile-portrait">
+            <img class="profile-photo" alt="" width="110" height="143">
             <span class="profile-photo avatar--initials" aria-hidden="true"></span>
-            <div class="profile-id">
-              <p class="profile-flags">
-                <span class="pill pill--demand" data-badge="demand">High demand</span>
-                <span class="pill pill--new" data-badge="new">New to business</span>
-                <span class="pill pill--sample" title="Made-up test profile with an AI-generated photo">Sample</span>
-              </p>
-              <h1 class="profile-name" id="profile-name"></h1>
-              <p class="profile-title"></p>
-              <p class="profile-fact profile-years"><span class="icon" style="--icon:url(assets/desk-star.svg);--s:16px"></span><span></span></p>
-              <p class="profile-fact profile-location"><span class="icon" style="--icon:url(assets/desk-pin-small.svg);--s:16px"></span><span></span></p>
+            <img class="profile-verified" src="assets/profile-check-badge.svg" alt="Verified" width="34" height="34">
+          </div>
+          <h1 class="profile-name" id="profile-name"></h1>
+          <p class="profile-title"></p>
+          <p class="profile-fact profile-years"><img src="assets/profile-star.svg" alt="" width="16" height="16"><span></span></p>
+          <p class="profile-fact profile-location"><img src="assets/profile-map-pin.svg" alt="" width="16" height="16"><span></span></p>
+          <p class="profile-flags"><span class="pill pill--sample" title="Made-up test profile with an AI-generated photo">Sample</span></p>
+          <div class="profile-actions">
+            <button class="contact profile-contact" type="button"></button>
+            <button class="fav profile-fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
+          </div>
+          <h2 class="profile-subhead">Industries &amp; Specialties</h2>
+          <ul class="profile-tags"></ul>
+        </div>
+
+        <div class="profile-cards">
+          <section class="profile-card profile-services" aria-labelledby="offers-title">
+            <h2 id="offers-title">Services</h2>
+            <ul class="offers"></ul>
+          </section>
+
+          <section class="profile-card profile-availability" aria-labelledby="availability-title">
+            <h2 id="availability-title">Availability</h2>
+            <div class="cal">
+              <div class="cal-head">
+                <p class="cal-month" aria-live="polite"></p>
+                <button class="cal-nav cal-prev" type="button" aria-label="Previous month"><img src="assets/profile-arrow-back.svg" alt="" width="21" height="21"></button>
+                <button class="cal-nav cal-next" type="button" aria-label="Next month"><img src="assets/profile-arrow-forward.svg" alt="" width="21" height="21"></button>
+              </div>
+              <ol class="cal-week" aria-hidden="true"><li>S</li><li>M</li><li>T</li><li>W</li><li>Th</li><li>F</li><li>S</li></ol>
+              <ol class="cal-grid"></ol>
             </div>
-          </header>
-          <section class="profile-block">
-            <h2>About</h2>
-            <p class="profile-about"></p>
           </section>
-          <section class="profile-block">
-            <h2>Industries &amp; Specialties</h2>
-            <ul class="tags profile-tags"></ul>
+
+          <section class="profile-card profile-experience" aria-labelledby="experience-title">
+            <div class="card-headline">
+              <h2 id="experience-title">Experience</h2>
+              <span class="resume" role="link" aria-label="Download resume" aria-disabled="true" title="Resumes aren't available yet">Resume <img src="assets/profile-arrow-down-tray.svg" alt="" width="16" height="16"></span>
+            </div>
+            <ol class="jobs"></ol>
+            <p class="profile-empty">No experience added yet.</p>
           </section>
-          <section class="profile-block">
-            <h2>Services</h2>
-            <ul class="tags profile-services"></ul>
-          </section>
-          <section class="profile-block">
-            <h2>Working together</h2>
-            <dl class="profile-details"></dl>
-          </section>
-          <section class="profile-block profile-stub">
-            <h2>Experience</h2>
-            <p>Work history will show here.</p>
-          </section>
-          <section class="profile-block profile-stub">
-            <h2>Reviews</h2>
-            <p>Client reviews will show here.</p>
+
+          <section class="profile-card profile-reviews" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">Reviews <span class="pill pill--sample" title="Placeholder reviews, not real client feedback">Sample</span></h2>
+            <ol class="reviews"></ol>
+            <p class="profile-empty">No reviews yet.</p>
           </section>
         </div>
-        <aside class="profile-hire" aria-label="Hire">
-          <div class="profile-price">
-            <p class="profile-rate"></p>
-            <p class="card-terms">Hourly | Retainer | Project Contracts</p>
-          </div>
-          <div class="profile-actions">
-            <button class="contact" type="button">
-              <img src="assets/contact.svg" alt="" width="15" height="15">
-              <span>Contact</span>
-            </button>
-            <button class="fav" type="button" aria-pressed="false"><span class="fav-icon"></span></button>
-          </div>
-        </aside>
       </div>
     </section>
   </main>

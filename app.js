@@ -12,6 +12,7 @@ const serviceButtons = [...document.querySelectorAll(".service")];
 const filterBarMain = document.querySelector(".filterbar-main");
 const filtersButton = document.querySelector(".filters-button");
 const filtersCount = document.querySelector(".filters-count");
+const filtersDone = document.querySelector(".filters-done");
 const resultsCount = document.querySelector(".results-count");
 const sortHolder = document.querySelector(".sort");
 const favEmpty = document.querySelector(".fav-empty");
@@ -195,6 +196,7 @@ function applyFilters() {
   filtersCount.textContent = active;
   filtersCount.hidden = active === 0;
   filtersButton.setAttribute("aria-label", active ? `Filters, ${active} active` : "Filters");
+  filtersDone.textContent = `Show ${shown.length} ${shown.length === 1 ? "partner" : "partners"}`;
 
   list.scrollLeft = 0;
 }
@@ -447,20 +449,51 @@ serviceButtons.forEach((button) => {
   });
 });
 
-// Desktop: the bar stays put. The search button (or Enter) closes the filter column and shows
-// the matches as a list; "Filters" opens and closes the column.
+// Desktop: the search button (or Enter) swaps the "Best match" headings for a result count and a
+// sort menu. The logo and the Search link bring the headings back.
 function showResults(on) {
   if (openMenu) openMenu.close();
   resultsOn = on;
   paintView();
-  filtersButton.setAttribute("aria-expanded", String(!on));
   window.scrollTo(0, 0);
 }
+document.querySelectorAll('a[href="#/"]').forEach((link) => {
+  link.addEventListener("click", () => {
+    if (view === "search" && resultsOn) showResults(false);
+  });
+});
+
+// "Filters" opens the rest of the filters: a panel under the bar on tablet and desktop, a sheet
+// over the page (a modal dialog) on phones.
+const filtersPanel = document.querySelector(".filters");
+function openFilters(on) {
+  if (openMenu) openMenu.close();
+  if (on === filtersPanel.open) return;
+  if (!on) filtersPanel.close();
+  else if (desktop.matches) filtersPanel.show();
+  else filtersPanel.showModal();
+  filtersButton.setAttribute("aria-expanded", String(on));
+}
+filtersPanel.addEventListener("close", () => filtersButton.setAttribute("aria-expanded", "false"));
+filtersPanel.querySelector(".filters-close").addEventListener("click", () => openFilters(false));
+filtersPanel.querySelector(".filters-done").addEventListener("click", () => openFilters(false));
+// A tap on the dimmed page behind the sheet closes it.
+filtersPanel.addEventListener("click", (event) => {
+  if (desktop.matches || event.target !== filtersPanel) return;
+  const box = filtersPanel.getBoundingClientRect();
+  if (event.clientY < box.top) openFilters(false);
+});
+filtersPanel.querySelector(".filters-clear").addEventListener("click", () => {
+  ALL_FILTERS.forEach(({ key }) => setFilter(key, ""));
+  state.services.clear();
+  serviceButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+  setStart("");
+});
 barSearch.addEventListener("click", () => showResults(true));
 search.addEventListener("keydown", (event) => {
   if (event.key === "Enter") showResults(true);
 });
-filtersButton.addEventListener("click", () => showResults(!document.body.classList.contains("results")));
+filtersButton.addEventListener("click", () => openFilters(!filtersPanel.open));
 
 // ---------- Favorites ----------
 
@@ -549,10 +582,6 @@ dialog.addEventListener("click", (event) => {
 // ---------- Partner profile (a stub) ----------
 
 const profile = document.querySelector(".profile");
-const optionLabel = (key, value) =>
-  FILTERS.find((filter) => filter.key === key).options.find((option) => option.value === value).label;
-const longDate = (iso) =>
-  new Date(`${iso}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 function fillList(listEl, labels) {
   listEl.replaceChildren(
@@ -564,53 +593,288 @@ function fillList(listEl, labels) {
   );
 }
 
+// Small icons shared by the Services card and the reviews.
+const OFFER_ICONS = {
+  Consultation: "assets/profile-phone.svg",
+  Retainer: "assets/profile-document-check.svg",
+  Project: "assets/profile-folder-open.svg",
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function iconEl(url, size) {
+  const icon = el("span", "icon");
+  icon.style.setProperty("--icon", `url(${url})`);
+  icon.style.setProperty("--s", `${size}px`);
+  return icon;
+}
+
+// ----- Availability calendar -----
+// There is no booking data yet, so the free days are worked out: weekdays from the day the
+// partner can start, in a pattern that is fixed per partner and week (so it does not change
+// between visits).
+const WEEK_PATTERNS = [[1, 2, 3, 4, 5], [1], [3, 4, 5], [], [1, 2, 3]];
+const textHash = (text) => [...text].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) >>> 0, 7);
+const FIRST_MONDAY = Date.UTC(2024, 0, 1);
+
+function isFree(partner, date) {
+  const today = isoDay(new Date());
+  const from = partner.available > today ? partner.available : today;
+  if (isoDay(date) < from) return false;
+  const week = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - FIRST_MONDAY) / 6048e5);
+  return WEEK_PATTERNS[textHash(`${partner.id}:${week}`) % WEEK_PATTERNS.length].includes(date.getDay());
+}
+
+const calendar = { partner: null, month: 0 }; // month: how many months ahead of this one
+const CALENDAR_MONTHS = 12;
+
+function paintCalendar() {
+  const now = new Date();
+  const first = new Date(now.getFullYear(), now.getMonth() + calendar.month, 1);
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  profile.querySelector(".cal-month").textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  profile.querySelector(".cal-prev").disabled = calendar.month === 0;
+  profile.querySelector(".cal-next").disabled = calendar.month === CALENDAR_MONTHS - 1;
+
+  const cells = Array.from({ length: first.getDay() }, () => {
+    const blank = el("li");
+    blank.setAttribute("aria-hidden", "true");
+    return blank;
+  });
+  for (let day = 1; day <= days; day += 1) {
+    const date = new Date(first.getFullYear(), first.getMonth(), day);
+    const free = isFree(calendar.partner, date);
+    const weekend = date.getDay() === 0 || date.getDay() === 6;
+    const cell = el("li", `cal-day${free ? " cal-day--free" : weekend ? " cal-day--weekend" : ""}`, day);
+    const label = date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+    cell.setAttribute("aria-label", `${label}, ${free ? "available" : "not available"}`);
+    cells.push(cell);
+  }
+  profile.querySelector(".cal-grid").replaceChildren(...cells);
+}
+
+profile.querySelector(".cal-prev").addEventListener("click", () => {
+  calendar.month = Math.max(0, calendar.month - 1);
+  paintCalendar();
+});
+profile.querySelector(".cal-next").addEventListener("click", () => {
+  calendar.month = Math.min(CALENDAR_MONTHS - 1, calendar.month + 1);
+  paintCalendar();
+});
+
 function showProfile(partner) {
   showPhoto(profile, ".profile-photo", partner);
-  profile.querySelectorAll("[data-badge]").forEach((pill) => (pill.hidden = pill.dataset.badge !== partner.badge));
-  profile.querySelector(".pill--sample").hidden = !partner.test;
+  profile.querySelector(".profile-verified").hidden = Boolean(partner.test);
+  profile.querySelector(".profile-flags").hidden = !partner.test;
   profile.querySelector(".profile-name").textContent = partner.name;
-  profile.querySelector(".profile-title").textContent = `${partner.title} @ ${partner.company}`;
-  profile.querySelector(".profile-years span:last-child").textContent =
-    `${partner.years} ${partner.years === 1 ? "year" : "years"} of experience`;
+  profile.querySelector(".profile-title").textContent = partner.profileTitle || partner.title;
+  profile.querySelector(".profile-years span").textContent = `${partner.years} ${partner.years === 1 ? "year" : "years"}`;
   const location = profile.querySelector(".profile-location");
   location.hidden = !partner.location;
-  location.querySelector("span:last-child").textContent = partner.location;
-  profile.querySelector(".profile-about").textContent = `${partner.blurb}.`;
-  profile.querySelector(".profile-rate").textContent = `$${partner.rate}/hr`;
+  location.querySelector("span").textContent = partner.location;
 
-  fillList(profile.querySelector(".profile-tags"), partner.tags);
-  fillList(
-    profile.querySelector(".profile-services"),
-    partner.services.map((service) =>
-      serviceButtons.find((button) => button.dataset.service === service).textContent.trim(),
-    ),
-  );
-
-  const details = [
-    partner.engagement && ["Engagement type", optionLabel("engagement", partner.engagement)],
-    partner.size && ["Client company size", optionLabel("size", partner.size)],
-    partner.available && [
-      "Availability",
-      partner.available <= isoDay(new Date()) ? "Available now" : `From ${longDate(partner.available)}`,
-    ],
-    ["Contracts", "Hourly, retainer or project"],
-  ].filter(Boolean);
-  profile.querySelector(".profile-details").replaceChildren(
-    ...details.flatMap(([term, value]) => {
-      const dt = document.createElement("dt");
-      dt.textContent = term;
-      const dd = document.createElement("dd");
-      dd.textContent = value;
-      return [dt, dd];
-    }),
-  );
-
-  profile.querySelector(".contact").dataset.id = partner.id;
+  const contact = profile.querySelector(".contact");
+  contact.dataset.id = partner.id;
+  contact.textContent = `Contact ${partner.name.split(" ")[0]}`;
   const fav = profile.querySelector(".fav");
   fav.dataset.id = partner.id;
   fav.setAttribute("aria-label", `Favorite ${partner.name}`);
   paintFavorites();
+
+  fillList(profile.querySelector(".profile-tags"), partner.profileTags || partner.tags);
+
+  profile.querySelector(".offers").replaceChildren(
+    ...partner.offers.map((offer) => {
+      const row = el("li", "offer");
+      const what = el("div");
+      what.append(el("p", "offer-name", offer.name), el("p", "offer-note", offer.note));
+      const cost = el("div");
+      cost.append(el("p", "offer-price", `$${offer.price}`), el("p", "offer-unit", offer.unit));
+      row.append(iconEl(OFFER_ICONS[offer.name], 24), what, cost);
+      return row;
+    }),
+  );
+
+  calendar.partner = partner;
+  calendar.month = 0;
+  paintCalendar();
+
+  const jobs = profile.querySelector(".jobs");
+  jobs.replaceChildren(
+    ...partner.experience.map((job) => {
+      const row = el("li", "job");
+      let logo;
+      if (job.logo) {
+        logo = el("img", "job-logo");
+        logo.src = job.logo;
+        logo.alt = "";
+        logo.width = 48;
+        logo.height = 48;
+      } else {
+        logo = el("span", "job-logo avatar--initials", initials(job.company));
+        logo.setAttribute("aria-hidden", "true");
+      }
+      const where = el("p", "job-where");
+      where.append(
+        el("span", "job-company", job.company),
+        el("span", "job-dot"),
+        el("span", "", `${job.years} ${job.years === 1 ? "year" : "years"}`),
+      );
+      const text = el("div");
+      text.append(el("p", "job-title", job.title), where);
+      row.append(logo, text);
+      return row;
+    }),
+  );
+  jobs.nextElementSibling.hidden = partner.experience.length > 0;
+
+  const reviews = profile.querySelector(".reviews");
+  reviews.replaceChildren(
+    ...partner.reviews.map((review) => {
+      const row = el("li", "review");
+      const service = el("span");
+      service.append(
+        iconEl(review.service === "Consultation" ? "assets/profile-phone-small.svg" : OFFER_ICONS[review.service], 16),
+        review.service,
+      );
+      const stars = el("span", "review-stars", review.stars);
+      stars.setAttribute("aria-label", `${review.stars} out of 5 stars`);
+      const star = el("img");
+      star.src = "assets/profile-star.svg";
+      star.alt = "";
+      star.width = 16;
+      star.height = 16;
+      stars.append(star);
+      const meta = el("p", "review-meta");
+      meta.append(service, el("span", "", review.date), stars);
+      row.append(el("p", "review-name", review.name), meta, el("p", "review-text", review.text));
+      return row;
+    }),
+  );
+  reviews.nextElementSibling.hidden = partner.reviews.length > 0;
+  profile.querySelector(".profile-reviews .pill--sample").hidden = partner.reviews.length === 0;
 }
+
+// ---------- Messages: a sample inbox ----------
+// Messaging isn't connected, so these conversations are made up, with made-up test partners.
+// `days` is how many days ago a message was "sent", so the inbox always looks recent.
+const THREADS = [
+  {
+    id: "amara-okafor",
+    unread: true,
+    messages: [
+      { me: true, days: 2, time: "3:15 PM", text: "Hi Amara, we run three boutique hotels and need a guest safety review before spring. Is that something you take on?" },
+      { days: 1, time: "9:02 AM", text: "Hi! Yes, that's most of what I do. A review of three properties usually takes about two weeks. Do you have incident logs from the past year?" },
+      { me: true, days: 1, time: "11:40 AM", text: "We do. I can share them once we have an agreement in place." },
+      { days: 0, time: "9:42 AM", text: "Perfect. I have time early next week for a first call. Does Tuesday morning work?" },
+    ],
+  },
+  {
+    id: "rafael-monteiro",
+    messages: [
+      { me: true, days: 1, time: "2:20 PM", text: "Rafael, could you look over our recall plan for a new kitchen appliance?" },
+      { days: 1, time: "4:05 PM", text: "Happy to. Send over the plan and your supplier list and I'll come back with notes by Friday." },
+    ],
+  },
+  {
+    id: "priya-raman",
+    messages: [
+      { days: 4, time: "5:31 PM", text: "Thanks for the call today. I'll put together a proposal for the continuity plan and send it over early next week." },
+      { me: true, days: 4, time: "6:10 PM", text: "Great, thank you. Looking forward to it." },
+    ],
+  },
+  {
+    id: "mei-ling-zhou",
+    messages: [
+      { me: true, days: 9, time: "10:12 AM", text: "Do you offer a retainer for ongoing insurance reviews?" },
+      { days: 9, time: "1:48 PM", text: "I do. It covers a monthly review and questions by message in between. I can send the details if that's useful." },
+    ],
+  },
+].map((thread) => ({ ...thread, partner: PARTNERS.find((partner) => partner.id === thread.id) }));
+
+const inbox = document.querySelector(".inbox");
+const inboxList = inbox.querySelector(".inbox-list");
+let openThreadId = null;
+
+function dayLabel(days) {
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function paintInbox() {
+  inboxList.replaceChildren(
+    ...THREADS.map((thread) => {
+      const last = thread.messages[thread.messages.length - 1];
+      const row = el("button", `inbox-row${thread.unread ? " is-unread" : ""}`);
+      row.type = "button";
+      row.dataset.thread = thread.id;
+      if (thread.id === openThreadId) row.setAttribute("aria-current", "true");
+      const photo = el("img", "inbox-photo");
+      photo.src = thread.partner.photo;
+      photo.alt = "";
+      const text = el("span", "inbox-text");
+      text.append(
+        el("span", "inbox-name", thread.partner.name),
+        el("span", "inbox-snippet", `${last.me ? "You: " : ""}${last.text}`),
+      );
+      const side = el("span", "inbox-side");
+      side.append(el("span", "inbox-when", last.days === 0 ? last.time : dayLabel(last.days)));
+      if (thread.unread) {
+        const dot = el("span", "inbox-dot");
+        dot.setAttribute("aria-label", "Unread");
+        side.append(dot);
+      }
+      row.append(photo, text, side);
+      const item = el("li");
+      item.append(row);
+      return item;
+    }),
+  );
+}
+
+function openThread(id) {
+  const thread = THREADS.find((t) => t.id === id) || null;
+  openThreadId = thread ? thread.id : null;
+  inbox.classList.toggle("is-reading", Boolean(thread));
+  inbox.querySelector(".inbox-empty").hidden = Boolean(thread);
+  inbox.querySelector(".thread").hidden = !thread;
+  if (thread) {
+    thread.unread = false;
+    inbox.querySelector(".thread-photo").src = thread.partner.photo;
+    inbox.querySelector(".thread-name").textContent = thread.partner.name;
+    inbox.querySelector(".thread-title").textContent = thread.partner.title;
+    inbox.querySelector(".thread-profile").href = `#/partner/${thread.partner.id}`;
+    const messages = inbox.querySelector(".thread-messages");
+    messages.replaceChildren(
+      ...thread.messages.map((message) => {
+        const item = el("li", `msg${message.me ? " msg--me" : ""}`);
+        item.append(
+          el("p", "msg-text", message.text),
+          el("p", "msg-when", `${message.me ? "You" : thread.partner.name.split(" ")[0]} · ${dayLabel(message.days)}, ${message.time}`),
+        );
+        return item;
+      }),
+    );
+    messages.scrollTop = messages.scrollHeight;
+  }
+  paintInbox();
+}
+
+inboxList.addEventListener("click", (event) => {
+  const row = event.target.closest(".inbox-row");
+  if (row) openThread(row.dataset.thread);
+});
+inbox.querySelector(".thread-back").addEventListener("click", () => openThread(null));
+inbox.querySelector(".thread-compose").addEventListener("submit", (event) => event.preventDefault());
+paintInbox();
 
 // ---------- Pages ----------
 
@@ -630,8 +894,8 @@ let searchScroll = 0;
 function paintView() {
   document.body.dataset.view = view;
   document.body.classList.toggle("results", view === "search" && resultsOn);
-  // Results, favorites and profiles sit in a narrower, centred column.
-  document.body.classList.toggle("narrow", view !== "search" || resultsOn);
+  // Every page sits in the same centred column, so the header lines up with it.
+  document.body.classList.add("narrow");
 }
 
 function route() {
@@ -643,6 +907,7 @@ function route() {
 
   if (openMenu) openMenu.close();
   if (dialog.open) dialog.close();
+  if (next !== "search") openFilters(false);
   if (view === "search" && next !== "search") searchScroll = window.scrollY;
   view = next;
   if (view === "search" || view === "favorites") listView = view;
@@ -660,7 +925,7 @@ function route() {
     showProfile(partner);
     const back = profile.querySelector(".back");
     back.href = listView === "favorites" ? "#/favorites" : "#/";
-    back.querySelector(".back-text").textContent = listView === "favorites" ? "Back to favorites" : "Back to search";
+    back.querySelector(".back-text").textContent = listView === "favorites" ? "Back to favorites" : "Back to all results";
     document.title = `${partner.name} · ${siteTitle}`;
   } else {
     if (view === "search" || view === "favorites") applyFilters();
@@ -689,6 +954,8 @@ function labelSearch() {
   );
 }
 desktop.addEventListener("change", labelSearch);
+// The panel and the sheet are opened differently, so crossing between them closes it.
+desktop.addEventListener("change", () => openFilters(false));
 labelSearch();
 
 // Keep the "Best match" row in step with the number of columns.

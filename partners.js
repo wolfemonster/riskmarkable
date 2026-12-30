@@ -34,7 +34,26 @@ const DESIGN_PARTNERS = [
     rate: 200,
     industry: "consumer",
     badge: "demand",
-    photo: "assets/avatar-chris.png",
+    photo: "assets/profile-chris.webp",
+    // His profile page, as drawn in the Figma "Profile" frame. The frame's title, tags and
+    // prices are its own and differ a little from the card above.
+    profileTitle: "Vice President of Risk Management",
+    profileTags: ["Consumer Market", "Risk Management", "Risk Analysis"],
+    offers: [
+      { name: "Consultation", note: "Phone or video", price: 50, unit: "per 30 min" },
+      { name: "Retainer", note: "Exclusive access", price: 1200, unit: "per week" },
+      { name: "Project", note: "Preset duration", price: 150, unit: "per hour" },
+    ],
+    experience: [
+      { title: "Global Director of Risk Management", company: "Mars Inc.", years: 15, logo: "assets/profile-exp-mars.png" },
+      { title: "International Risk Manager", company: "Willis", years: 6, logo: "assets/profile-exp-wtw.png" },
+    ],
+    // Placeholder reviews from the design, not real client feedback: the page labels them "Sample".
+    reviews: [
+      { name: "Jesse M", service: "Consultation", date: "April 2025", stars: 5, text: "Could not have put together our company insurance policies without Chris\u2019 expertise." },
+      { name: "Albert A", service: "Consultation", date: "May 2025", stars: 5, text: "Chris was a huge help getting our risk analysis project off the ground" },
+      { name: "Gillian F", service: "Consultation", date: "May 2025", stars: 5, text: "Chris was a huge help getting our risk analysis project off the ground" },
+    ],
   },
   {
     name: "Brian Wobensmith",
@@ -171,7 +190,61 @@ const SERVICE_TAGS = {
 const serviceForTag = (tag) =>
   Object.keys(SERVICE_TAGS).find((service) => SERVICE_TAGS[service].includes(tag)) || "consulting";
 
-const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS].map((partner) => ({
+// ---------- Profile page content ----------
+// What a partner sells, as the profile's "Services" card lists it. Worked out from the hourly
+// rate unless the partner has their own list.
+const offersFor = (rate) => [
+  { name: "Consultation", note: "Phone or video", price: Math.round(rate / 2), unit: "per 30 min" },
+  { name: "Retainer", note: "Exclusive access", price: rate * 6, unit: "per week" },
+  { name: "Project", note: "Preset duration", price: rate, unit: "per hour" },
+];
+
+// Test people get a made-up work history and made-up reviews, so their profile pages are not empty.
+const EARLIER_ROLES = ["Risk Analyst", "Senior Risk Consultant", "Claims Manager", "Compliance Analyst", "Underwriting Associate"];
+const REVIEWERS = ["Jesse M", "Albert A", "Gillian F", "Noor H", "Marcus T", "Elena R", "Sam O", "Dana K"];
+const REVIEW_LINES = [
+  (first, tag) => `${first} was a huge help getting our ${tag} project off the ground.`,
+  (first, tag) => `Clear, practical advice on ${tag}. We had a plan within a week.`,
+  (first, tag) => `${first} found gaps in our ${tag} program that we had missed for years.`,
+  (first) => `Easy to work with, and ${first} turned around what we needed quickly.`,
+];
+const OFFER_NAMES = ["Consultation", "Retainer", "Project"];
+
+function sampleExperience(partner, index) {
+  const current = Math.max(1, Math.round(partner.years * 0.6));
+  const jobs = [{ title: partner.title, company: partner.company, years: current }];
+  if (partner.years - current >= 1) {
+    const earlier = TEST_PARTNERS[(index + 7) % TEST_PARTNERS.length];
+    jobs.push({
+      title: EARLIER_ROLES[index % EARLIER_ROLES.length],
+      company: earlier.company === partner.company ? TEST_PARTNERS[(index + 8) % TEST_PARTNERS.length].company : earlier.company,
+      years: partner.years - current,
+    });
+  }
+  return jobs;
+}
+
+function sampleReviews(partner, index) {
+  const first = partner.name.split(" ")[0];
+  const count = partner.years < 3 ? 1 : 2 + (index % 2);
+  return Array.from({ length: count }, (_, n) => {
+    const when = new Date();
+    when.setDate(1);
+    when.setMonth(when.getMonth() - 1 - n * 2 - (index % 3));
+    return {
+      name: REVIEWERS[(index + n * 3) % REVIEWERS.length],
+      service: OFFER_NAMES[(index + n) % OFFER_NAMES.length],
+      date: when.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+      stars: 5,
+      text: REVIEW_LINES[(index + n) % REVIEW_LINES.length](first, partner.tags[n % partner.tags.length].toLowerCase()),
+    };
+  });
+}
+
+const PARTNERS = [...DESIGN_PARTNERS, ...TEST_PARTNERS].map((partner, position) => ({
+  offers: offersFor(partner.rate),
+  experience: partner.test ? sampleExperience(partner, position - DESIGN_PARTNERS.length) : [],
+  reviews: partner.test ? sampleReviews(partner, position - DESIGN_PARTNERS.length) : [],
   ...partner,
   // "chris-de-wolfe": names the partner in profile links (#/partner/chris-de-wolfe) and favorites.
   id: slug(partner.name),
