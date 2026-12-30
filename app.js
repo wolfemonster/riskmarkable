@@ -1,5 +1,5 @@
 // Builds the partner cards from partners.js, then wires up search, the phone's industry chips,
-// the desktop filter column and favorites.
+// the desktop filter column, the desktop results view (filter bar, count, sort) and favorites.
 
 const list = document.querySelector(".cards");
 const sectionBreak = list.querySelector(".cards-break");
@@ -8,8 +8,61 @@ const noResults = document.querySelector(".no-results");
 const search = document.getElementById("search");
 const chips = [...document.querySelectorAll(".chip")];
 const serviceButtons = [...document.querySelectorAll(".service")];
-const industrySelect = document.getElementById("industry-select");
-const industryValue = document.getElementById("industry-value");
+const filterBarMain = document.querySelector(".filterbar-main");
+const filtersButton = document.querySelector(".filters-button");
+const filtersCount = document.querySelector(".filters-count");
+const resultsCount = document.querySelector(".results-count");
+const sortHolder = document.querySelector(".sort");
+
+// The three filters that have a field in the filter column and a segment in the results bar.
+// value "" means no filter.
+const FILTERS = [
+  {
+    key: "engagement",
+    label: "Type",
+    options: [
+      { value: "", label: "All types", note: "Any way of working together", icon: "desk-phone" },
+      { value: "virtual", label: "Virtual", note: "Meeting on video and phone calls", icon: "type-virtual" },
+      { value: "in-person", label: "In-person", note: "Meeting in offices or working spaces", icon: "type-in-person" },
+      { value: "hybrid", label: "Hybrid", note: "Combination of remote and in person", icon: "type-hybrid" },
+      { value: "travel", label: "Travel", note: "Requires travel to more than 1 location", icon: "type-travel" },
+    ],
+  },
+  {
+    key: "industry",
+    label: "Industry",
+    options: [
+      { value: "", label: "Any industry", icon: "industry-global" },
+      { value: "hospitality", label: "Hospitality", icon: "industry-hospitality" },
+      { value: "product", label: "Product", icon: "industry-product" },
+      { value: "consumer", label: "Consumer", icon: "industry-consumer" },
+      { value: "aviation", label: "Aviation", icon: "industry-aviation" },
+    ],
+  },
+  {
+    key: "size",
+    label: "Company size",
+    options: [
+      { value: "", label: "All sizes", icon: "desk-users" },
+      { value: "small", label: "Small (under 500)", icon: "desk-users" },
+      { value: "medium", label: "Medium (500+)", icon: "desk-users" },
+      { value: "large", label: "Large (5,000+)", icon: "desk-users" },
+    ],
+  },
+];
+
+const SORTS = [
+  { value: "best", label: "Best match" },
+  { value: "rate-low", label: "Rate: low to high" },
+  { value: "rate-high", label: "Rate: high to low" },
+  { value: "experience", label: "Most experience" },
+];
+
+const state = { engagement: "", industry: "", size: "", sort: "best", services: new Set() };
+
+const iconStyle = (name, size) => `--icon:url(assets/${name}.svg);--s:${size}px`;
+
+// ---------- Cards ----------
 
 const initials = (name) =>
   name
@@ -19,7 +72,7 @@ const initials = (name) =>
     .slice(0, 2)
     .join("");
 
-function buildCard(partner) {
+function buildCard(partner, index) {
   const item = template.content.firstElementChild.cloneNode(true);
 
   item.querySelectorAll("[data-badge]").forEach((badge) => {
@@ -58,9 +111,9 @@ function buildCard(partner) {
     tags.append(li);
   });
 
-  item.dataset.industry = partner.industry;
-  item.dataset.services = partner.services.join(" ");
-  item.dataset.text = [partner.name, partner.title, partner.company, partner.blurb, partner.location, ...partner.tags]
+  item.partner = partner;
+  item.order = index;
+  item.text = [partner.name, partner.title, partner.company, partner.blurb, partner.location, ...partner.tags]
     .join(" ")
     .toLowerCase();
   return item;
@@ -69,66 +122,280 @@ function buildCard(partner) {
 const items = PARTNERS.map(buildCard);
 list.append(...items);
 
+// ---------- Filtering and sorting ----------
+
 // "Best match" is one full row of the desktop grid: three cards, or two when only two (or one) fit.
 function bestCount() {
   const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
   return Math.max(2, Math.min(3, columns));
 }
 
-// Show the cards that match the selected industry, the selected services and the search text.
-let industry = "global";
-const services = new Set();
+const SORTERS = {
+  best: (a, b) => a.order - b.order,
+  "rate-low": (a, b) => a.partner.rate - b.partner.rate || a.order - b.order,
+  "rate-high": (a, b) => b.partner.rate - a.partner.rate || a.order - b.order,
+  experience: (a, b) => b.partner.years - a.partner.years || a.order - b.order,
+};
 
 function applyFilters() {
   const query = search.value.trim().toLowerCase();
-  const shown = items.filter((item) => {
+  const ordered = [...items].sort(SORTERS[state.sort]);
+  list.append(...ordered);
+
+  const shown = ordered.filter((item) => {
+    const { partner } = item;
     const match =
-      (industry === "global" || item.dataset.industry === industry) &&
-      (services.size === 0 || item.dataset.services.split(" ").some((service) => services.has(service))) &&
-      item.dataset.text.includes(query);
+      FILTERS.every(({ key }) => !state[key] || partner[key] === state[key]) &&
+      (state.services.size === 0 || partner.services.some((service) => state.services.has(service))) &&
+      item.text.includes(query);
     item.hidden = !match;
     return match;
   });
 
-  // Desktop: the first row of matches sits under "Best match", the rest under "All recommendations".
+  // Desktop home: the first row of matches sits under "Best match", the rest under "All recommendations".
   const best = bestCount();
   sectionBreak.hidden = shown.length <= best;
   if (shown.length > best) shown[best].before(sectionBreak);
 
   noResults.hidden = shown.length > 0;
+  resultsCount.textContent = `${shown.length} ${shown.length === 1 ? "result" : "results"}`;
+
+  const active = FILTERS.filter(({ key }) => state[key]).length + state.services.size + (query ? 1 : 0);
+  filtersCount.textContent = active;
+  filtersCount.hidden = active === 0;
+  filtersButton.setAttribute("aria-label", active ? `Filters, ${active} active` : "Filters");
+
   list.scrollLeft = 0;
 }
 
-search.addEventListener("input", applyFilters);
+// One setting, several controls: the filter-column field, the results-bar segment and (for
+// industry) the phone's chips all show the same value.
+function setFilter(key, value) {
+  state[key] = value;
+  const filter = FILTERS.find((f) => f.key === key);
+  const option = filter.options.find((o) => o.value === value);
 
-// The phone's industry chips and the desktop's Industry field are the same setting.
-function setIndustry(value) {
-  industry = value;
-  const current = chips.find((chip) => chip.dataset.industry === value);
-  chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip === current)));
-  industrySelect.value = value;
-  industryValue.textContent = industrySelect.selectedOptions[0].textContent;
+  document.querySelector(`select[data-filter="${key}"]`).value = value;
+  document.querySelector(`[data-filter-value="${key}"]`).textContent = option.label;
+
+  const segment = document.querySelector(`.seg[data-filter="${key}"]`);
+  segment.querySelector(".seg-text").textContent = option.label;
+  segment.querySelector(".seg-value .icon").style.cssText = iconStyle(option.icon, 16);
+  segment.classList.toggle("is-set", value !== "");
+  segment.menu.select(value);
+
+  if (key === "industry") {
+    const current = chips.find((chip) => chip.dataset.industry === (value || "global"));
+    chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip === current)));
+  }
   applyFilters();
 }
 
+// ---------- Drop-down menus (results bar and sort) ----------
+
+let openMenu = null;
+const scrim = document.createElement("div");
+scrim.className = "scrim";
+scrim.hidden = true;
+document.body.append(scrim);
+
+function placeScrim() {
+  // Dim everything below the filter bar, as the wireframes do.
+  const bar = document.querySelector(".filterbar").getBoundingClientRect();
+  scrim.style.top = `${Math.max(0, bar.bottom + 18)}px`;
+}
+
+function createMenu(holder, button, options, { dims, onPick }) {
+  const pop = document.createElement("ul");
+  pop.className = "menu-pop";
+  pop.setAttribute("role", "listbox");
+  pop.hidden = true;
+
+  options.forEach((option) => {
+    const li = document.createElement("li");
+    li.className = "menu-option";
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", "false");
+    li.tabIndex = -1;
+    li.dataset.value = option.value;
+    if (option.icon) {
+      const tile = document.createElement("span");
+      tile.className = "menu-tile";
+      const icon = document.createElement("span");
+      icon.className = "icon";
+      icon.style.cssText = iconStyle(option.icon, 24);
+      tile.append(icon);
+      li.append(tile);
+    }
+    const text = document.createElement("span");
+    text.className = "menu-text";
+    const label = document.createElement("span");
+    label.className = "menu-label";
+    label.textContent = option.label;
+    text.append(label);
+    if (option.note) {
+      const note = document.createElement("span");
+      note.className = "menu-note";
+      note.textContent = option.note;
+      text.append(note);
+    }
+    li.append(text);
+    pop.append(li);
+  });
+  holder.append(pop);
+
+  const optionEls = [...pop.children];
+  const menu = {
+    holder,
+    close(refocus) {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      holder.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+      scrim.hidden = true;
+      window.removeEventListener("scroll", placeScrim);
+      openMenu = null;
+      if (refocus) button.focus();
+    },
+    open() {
+      if (openMenu) openMenu.close();
+      pop.hidden = false;
+      holder.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+      if (dims) {
+        placeScrim();
+        scrim.hidden = false;
+        window.addEventListener("scroll", placeScrim, { passive: true });
+      }
+      openMenu = menu;
+      (optionEls.find((el) => el.getAttribute("aria-selected") === "true") || optionEls[0]).focus();
+    },
+    select(value) {
+      optionEls.forEach((el) => el.setAttribute("aria-selected", String(el.dataset.value === value)));
+    },
+  };
+
+  button.setAttribute("aria-haspopup", "listbox");
+  button.setAttribute("aria-expanded", "false");
+  button.addEventListener("click", () => (pop.hidden ? menu.open() : menu.close()));
+
+  pop.addEventListener("click", (event) => {
+    const li = event.target.closest(".menu-option");
+    if (!li) return;
+    menu.close(true);
+    onPick(li.dataset.value);
+  });
+  pop.addEventListener("keydown", (event) => {
+    const at = optionEls.indexOf(document.activeElement);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      optionEls[(at + step + optionEls.length) % optionEls.length].focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (at >= 0) optionEls[at].click();
+    } else if (event.key === "Tab") {
+      menu.close();
+    }
+  });
+  return menu;
+}
+
+document.addEventListener("click", (event) => {
+  if (openMenu && (!openMenu.holder.contains(event.target) || event.target.closest("[data-close-menus]"))) {
+    openMenu.close();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && openMenu) openMenu.close(true);
+});
+
+// Results bar: one segment per filter, each with its menu; and the same options in the
+// filter column's hidden <select>s.
+const barSearch = filterBarMain.querySelector(".search-go");
+FILTERS.forEach((filter) => {
+  const segment = document.createElement("div");
+  segment.className = "seg";
+  segment.dataset.filter = filter.key;
+
+  const button = document.createElement("button");
+  button.className = "seg-button";
+  button.type = "button";
+  button.innerHTML =
+    '<span class="seg-label"></span><span class="seg-value"><span class="icon"></span><span class="seg-text"></span></span>';
+  button.querySelector(".seg-label").textContent = filter.label;
+  button.querySelector(".seg-text").textContent = filter.options[0].label;
+  button.querySelector(".icon").style.cssText = iconStyle(filter.options[0].icon, 16);
+  segment.append(button);
+  barSearch.before(segment);
+
+  segment.menu = createMenu(segment, button, filter.options, {
+    dims: true,
+    onPick: (value) => setFilter(filter.key, value),
+  });
+  segment.querySelector(".menu-pop").setAttribute("aria-label", filter.label);
+  segment.menu.select("");
+
+  const select = document.querySelector(`select[data-filter="${filter.key}"]`);
+  filter.options.forEach((option) => select.add(new Option(option.label, option.value)));
+  select.addEventListener("change", () => setFilter(filter.key, select.value));
+});
+
+// Sort menu.
+const sortButton = document.createElement("button");
+sortButton.className = "sort-button";
+sortButton.type = "button";
+sortButton.setAttribute("aria-labelledby", "sort-label sort-value");
+sortButton.innerHTML =
+  '<span id="sort-value"></span><span class="icon" style="--icon:url(assets/chevron-down-light.svg);--s:24px"></span>';
+sortButton.firstElementChild.textContent = SORTS[0].label;
+sortHolder.append(sortButton);
+const sortMenu = createMenu(sortHolder, sortButton, SORTS, {
+  dims: false,
+  onPick: (value) => {
+    state.sort = value;
+    sortButton.firstElementChild.textContent = SORTS.find((s) => s.value === value).label;
+    sortMenu.select(value);
+    applyFilters();
+  },
+});
+sortHolder.querySelector(".menu-pop").setAttribute("aria-labelledby", "sort-label");
+sortMenu.select("best");
+
+// ---------- Other controls ----------
+
+search.addEventListener("input", applyFilters);
+
 chips.forEach((chip) => {
   chip.addEventListener("click", () => {
-    setIndustry(chip.dataset.industry);
+    setFilter("industry", chip.dataset.industry === "global" ? "" : chip.dataset.industry);
     // The design has two "Global" chips; keep the one that was tapped lit.
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
   });
 });
-industrySelect.addEventListener("change", () => setIndustry(industrySelect.value));
 
 serviceButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const on = button.getAttribute("aria-pressed") !== "true";
     button.setAttribute("aria-pressed", String(on));
-    if (on) services.add(button.dataset.service);
-    else services.delete(button.dataset.service);
+    if (on) state.services.add(button.dataset.service);
+    else state.services.delete(button.dataset.service);
     applyFilters();
   });
 });
+
+// Desktop: the search button (or Enter) swaps the home view for the results list;
+// "Filters" goes back to the filter column.
+function showResults(on) {
+  if (openMenu) openMenu.close();
+  document.body.classList.toggle("results", on);
+  window.scrollTo(0, 0);
+}
+document.querySelector(".search .search-go").addEventListener("click", () => showResults(true));
+search.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") showResults(true);
+});
+filtersButton.addEventListener("click", () => showResults(false));
 
 // Favorite hearts toggle.
 list.addEventListener("click", (event) => {
@@ -140,6 +407,7 @@ list.addEventListener("click", (event) => {
 document.querySelectorAll("[data-focus-search]").forEach((link) => {
   link.addEventListener("click", (event) => {
     event.preventDefault();
+    showResults(false);
     search.focus();
   });
 });
@@ -157,6 +425,7 @@ labelSearch();
 // Keep the "Best match" row in step with the number of columns.
 let columnsSeen = bestCount();
 window.addEventListener("resize", () => {
+  if (openMenu) openMenu.close();
   if (bestCount() !== columnsSeen) {
     columnsSeen = bestCount();
     applyFilters();

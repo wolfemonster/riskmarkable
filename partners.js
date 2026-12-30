@@ -11,6 +11,10 @@
 // Row: [name, title, company, years, experience, [tag, tag], hourly rate, industry, badge]
 //   industry: "hospitality" | "product" | "consumer" | "aviation" | "" (shown under Global only)
 //   badge:    "demand" | "new" | ""
+//
+// Test people are also given an engagement type and a client company size, in rotation, so the
+// desktop filters have something to filter. The two design partners have neither and show only
+// under "All types" / "All sizes".
 
 const DESIGN_PARTNERS = [
   {
@@ -19,6 +23,8 @@ const DESIGN_PARTNERS = [
     company: "Mars, Inc.",
     years: 28,
     location: "Great Falls, VA 22182, USA",
+    engagement: "",
+    size: "",
     blurb: "28 years in Insurance and Risk Management for Global Markets",
     tags: ["Risk Management", "Consumer Market"],
     rate: 200,
@@ -32,6 +38,8 @@ const DESIGN_PARTNERS = [
     company: "Financial Growth Partners",
     years: 3,
     location: "",
+    engagement: "",
+    size: "",
     blurb: "3 years in Insurance Finance, ready to learn quickly on new projects",
     tags: ["Finance", "Insurance Sales"],
     rate: 50,
@@ -114,6 +122,9 @@ const slug = (name) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+const TEST_ENGAGEMENTS = ["virtual", "hybrid", "in-person", "virtual", "travel", "hybrid", "virtual"];
+const TEST_SIZES = ["medium", "large", "small", "medium", "small"];
+
 const TEST_PARTNERS = TEST_ROWS.map(
   ([name, title, company, years, experience, tags, rate, industry, badge], index) => ({
     name,
@@ -121,6 +132,8 @@ const TEST_PARTNERS = TEST_ROWS.map(
     company,
     years,
     location: `${TEST_CITIES[index % TEST_CITIES.length]}, USA`,
+    engagement: TEST_ENGAGEMENTS[index % TEST_ENGAGEMENTS.length],
+    size: TEST_SIZES[index % TEST_SIZES.length],
     blurb: `${years} ${years === 1 ? "year" : "years"} in ${experience}`,
     tags,
     rate,

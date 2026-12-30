@@ -45,10 +45,24 @@
       <label class="search">
         <img class="search-glass" src="assets/search-field.svg" alt="" width="24" height="24">
         <input class="opsz-9" id="search" type="search" placeholder="Search for Risk Mitigaters" aria-label="Search for Risk Mitigaters" autocomplete="off">
-        <span class="search-go" aria-hidden="true">
+        <button class="search-go" type="button" aria-label="Show results">
           <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
-        </span>
+        </button>
       </label>
+
+      <!-- Desktop results view: the chosen filters in one bar (built by app.js) -->
+      <div class="filterbar" role="group" aria-label="Filters">
+        <div class="filterbar-main">
+          <button class="search-go" type="button" aria-label="Update results" data-close-menus>
+            <span class="icon" style="--icon:url(assets/desk-search.svg);--s:20px"></span>
+          </button>
+        </div>
+        <button class="filters-button" type="button">
+          <span class="icon" style="--icon:url(assets/desk-adjustments.svg);--s:24px"></span>
+          <span>Filters</span>
+          <span class="filters-count" hidden></span>
+        </button>
+      </div>
 
       <section class="industries" aria-labelledby="industries-title">
         <h2 id="industries-title">Discovery by industry</h2>
@@ -136,22 +150,18 @@
           <ul class="fields">
           <li class="field field--select">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-globe.svg);--s:20px;--box:20px"></span>Industry</span>
-            <span class="field-value" id="industry-value">Any industry</span>
-            <select id="industry-select" aria-label="Industry">
-              <option value="global">Any industry</option>
-              <option value="hospitality">Hospitality</option>
-              <option value="product">Product</option>
-              <option value="consumer">Consumer</option>
-              <option value="aviation">Aviation</option>
-            </select>
+            <span class="field-value" data-filter-value="industry">Any industry</span>
+            <select data-filter="industry" aria-label="Industry"></select>
           </li>
-          <li class="field">
+          <li class="field field--select">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-phone.svg);--s:16px;--box:20px"></span>Engagement type</span>
-            <span class="field-value">All types</span>
+            <span class="field-value" data-filter-value="engagement">All types</span>
+            <select data-filter="engagement" aria-label="Engagement type"></select>
           </li>
-          <li class="field">
+          <li class="field field--select">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-users.svg);--s:20px;--box:20px"></span>Company size</span>
-            <span class="field-value">All sizes</span>
+            <span class="field-value" data-filter-value="size">All sizes</span>
+            <select data-filter="size" aria-label="Company size"></select>
           </li>
           <li class="field">
             <span class="field-label"><span class="icon" style="--icon:url(assets/desk-calendar.svg);--s:20px;--box:20px"></span>Start date</span>
@@ -167,6 +177,12 @@
 
     <section class="recommended" aria-labelledby="recommended-title">
       <h2 id="recommended-title"><span class="phone-only">Recommended for you</span><span class="desk-only">Best match</span></h2>
+      <div class="results-head">
+        <p class="results-count" aria-live="polite"></p>
+        <div class="sort">
+          <span class="sort-label" id="sort-label">Sort by</span>
+        </div>
+      </div>
       <ul class="cards">
         <li class="cards-break" hidden><h2>All recommendations</h2></li>
       </ul>
@@ -222,8 +238,10 @@
           <p class="card-fact card-location"><span class="icon" style="--icon:url(assets/desk-pin-small.svg);--s:16px"></span><span></span></p>
         </header>
         <p class="card-blurb"></p>
-        <p class="card-spec">Industries &amp; Specialties</p>
-        <ul class="tags"></ul>
+        <div class="card-specs">
+          <p class="card-spec">Industries &amp; Specialties</p>
+          <ul class="tags"></ul>
+        </div>
         <picture class="divider">
           <source srcset="assets/divider-dark.svg" media="(prefers-color-scheme: dark)">
           <img src="assets/divider-light.svg" alt="" width="259" height="1">
