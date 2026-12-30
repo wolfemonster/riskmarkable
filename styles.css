@@ -334,10 +334,11 @@ a[aria-disabled="true"] { cursor: default; }
 .fav[aria-pressed="true"] .fav-icon { background-color: var(--accent); }
 
 /* Marks the made-up test profiles; sits on the rate line, right-hand side */
+.card-foot { position: relative; }
 .card-sample {
   position: absolute;
-  top: 199px;
-  right: 16px;
+  top: 9px;
+  right: 0;
   padding: 0 8px;
   border-radius: 20px;
   background: var(--field);
@@ -453,8 +454,8 @@ a[aria-disabled="true"] { cursor: default; }
   /* Page grid: search across the top, filters left, partners right */
   .app {
     display: grid;
-    grid-template-columns: 307px minmax(0, 1fr);
-    column-gap: clamp(40px, 7.85vw, 113px);
+    grid-template-columns: clamp(240px, 21.3vw, 307px) minmax(0, 1fr);
+    column-gap: clamp(32px, 4.4vw, 64px);
     align-items: start;
     padding: 0 32px 80px;
   }
@@ -567,7 +568,8 @@ a[aria-disabled="true"] { cursor: default; }
   /* Partner cards: the phone card, widened, with the wireframe's years and location */
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 421px), 421px));
+    /* as many 280px-or-wider columns as fit, never more than three */
+    grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 280px), (100% - 32px) / 3), 1fr));
     gap: 8px 16px;
     margin: 10px 0 0;
     padding: 0;
@@ -584,30 +586,31 @@ a[aria-disabled="true"] { cursor: default; }
     border-radius: 16px;
   }
   .card-head {
-    grid-template-columns: 91px minmax(0, 1fr);
+    grid-template-columns: 76px minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr;
-    column-gap: 16px;
+    column-gap: 14px;
     height: auto;
   }
   .avatar {
     grid-row: 1 / span 4;
-    width: 91px;
-    height: 118px;
-    border-radius: 123px;
+    width: 76px;
+    height: 99px;
+    border-radius: 99px;
   }
-  .avatar--initials { font-size: 28px; }
-  .card-name { font-size: 20px; line-height: 30px; }
-  .card-title { margin-top: 4px; font-size: 16px; line-height: 20px; }
+  .avatar--initials { font-size: 24px; }
+  .card-name { font-size: 18px; line-height: 26px; }
+  .card-title { margin-top: 2px; font-size: 14px; line-height: 18px; }
   .card-fact {
     display: flex;
     align-items: center;
     gap: 4px;
     align-self: start;
-    line-height: 24px;
+    font-size: 14px;
+    line-height: 22px;
   }
   .card-fact .icon { color: var(--accent); }
-  .card-years { margin-top: 9px; }
-  .card-location { margin-top: 6px; }
+  .card-years { margin-top: 7px; }
+  .card-location { margin-top: 4px; }
 
   .card-spec {
     display: block;
@@ -621,21 +624,24 @@ a[aria-disabled="true"] { cursor: default; }
 
   .card-foot {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     gap: 16px;
     margin-top: auto;
     padding-top: 12px;
     /* the phone card's dashed divider, drawn to any width */
     background: repeating-linear-gradient(90deg, var(--divider) 0 4.05px, transparent 4.05px 8.1px) top / 100% 1px no-repeat;
   }
-  .card-price { min-width: 0; }
   .card-rate { margin: 0 0 0 -1px; }
-  .card-actions { flex: none; gap: 16px; margin-top: 0; }
-  .contact { width: 124px; }
+  .card-actions { gap: 20px; margin-top: 0; }
+  .contact { flex: 1; width: auto; }
 
-  .card-sample { top: 20px; right: 20px; }
+  .card-sample { top: 20px; }
 
   .no-results { margin: 24px 0 0; }
   .sample-note { margin: 28px 0 0; }
+}
+
+/* Narrower desktops: the filter column is too slim for its longest heading on one line. */
+@media (min-width: 768px) and (max-width: 1339px) {
+  .filters h2 { white-space: normal; text-wrap: balance; }
 }

@@ -69,6 +69,12 @@ function buildCard(partner) {
 const items = PARTNERS.map(buildCard);
 list.append(...items);
 
+// "Best match" is one full row of the desktop grid: three cards, or two when only two (or one) fit.
+function bestCount() {
+  const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
+  return Math.max(2, Math.min(3, columns));
+}
+
 // Show the cards that match the selected industry, the selected services and the search text.
 let industry = "global";
 const services = new Set();
@@ -84,9 +90,10 @@ function applyFilters() {
     return match;
   });
 
-  // Desktop: the first two matches sit under "Best match", the rest under "All recommendations".
-  sectionBreak.hidden = shown.length <= 2;
-  if (shown.length > 2) shown[2].before(sectionBreak);
+  // Desktop: the first row of matches sits under "Best match", the rest under "All recommendations".
+  const best = bestCount();
+  sectionBreak.hidden = shown.length <= best;
+  if (shown.length > best) shown[best].before(sectionBreak);
 
   noResults.hidden = shown.length > 0;
   list.scrollLeft = 0;
@@ -146,5 +153,14 @@ function labelSearch() {
 }
 desktop.addEventListener("change", labelSearch);
 labelSearch();
+
+// Keep the "Best match" row in step with the number of columns.
+let columnsSeen = bestCount();
+window.addEventListener("resize", () => {
+  if (bestCount() !== columnsSeen) {
+    columnsSeen = bestCount();
+    applyFilters();
+  }
+});
 
 applyFilters();
