@@ -1148,6 +1148,12 @@ joinForm.addEventListener("submit", (event) => {
   joinDone.hidden = false;
   joinDone.querySelector("h2").focus();
 });
+// The hero's button brings the form into view and puts the cursor in it.
+document.querySelector(".join-cta").addEventListener("click", () => {
+  showJoinForm();
+  document.querySelector(".join-apply").scrollIntoView({ behavior: "smooth", block: "start" });
+  joinForm.querySelector("input").focus({ preventScroll: true });
+});
 joinDone.querySelector(".join-again").addEventListener("click", () => {
   showJoinForm();
   joinForm.querySelector("input").focus();

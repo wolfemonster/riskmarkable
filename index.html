@@ -222,14 +222,14 @@
 
     <!-- Contracts, Messages and Profile (your own account): stub pages with nothing behind them yet -->
     <section class="stub" data-page="contracts" aria-labelledby="contracts-title" hidden>
-      <h1 id="contracts-title">Contracts <span class="pill pill--sample" title="Made-up agreements with made-up partners">Sample</span></h1>
+      <h1 id="contracts-title">Contracts</h1>
       <!-- Sample agreements (contracts.js). Each opens in the document viewer below and
            downloads as a PDF built in the browser. -->
       <ul class="contracts"></ul>
       <p class="contracts-note">These are sample documents with test partners. Nothing here is a real agreement.</p>
     </section>
     <section class="stub" data-page="messages" aria-labelledby="messages-title" hidden>
-      <h1 id="messages-title">Messages <span class="pill pill--sample" title="Made-up conversations with made-up partners">Sample</span></h1>
+      <h1 id="messages-title">Messages</h1>
       <!-- A sample inbox: messaging isn't connected, so these conversations are made up and
            the reply box is switched off. -->
       <div class="inbox">
@@ -258,10 +258,11 @@
           </article>
         </div>
       </div>
+      <p class="contracts-note">These are sample conversations with test partners. Messaging isn't connected yet.</p>
     </section>
     <!-- Your account (#/profile): a sample, signed in as Chris de Wolfe. Filled in by app.js. -->
     <section class="stub account" data-page="account" aria-labelledby="account-title" hidden>
-      <h1 id="account-title">Profile <span class="pill pill--sample" title="A sample account: signing in isn't built yet">Sample</span></h1>
+      <h1 id="account-title">Profile</h1>
       <div class="account-card">
         <img class="account-photo" alt="" width="72" height="94">
         <div class="account-who">
@@ -299,38 +300,65 @@
 
       <div class="panel-head"><h2 id="account-contracts-title">Your contracts</h2><a href="#/contracts">See all</a></div>
       <ul class="contracts account-contracts" aria-labelledby="account-contracts-title"></ul>
+      <p class="contracts-note">This is a sample account. Its requests and contracts are made up, with test partners.</p>
 
-      <ul class="stub-links">
-        <li><a href="#/become-a-partner"><span class="icon" style="--icon:url(assets/desk-users.svg);--s:20px"></span><span>Become a risk partner</span></a></li>
-      </ul>
     </section>
 
     <!-- Become a risk partner (#/become-a-partner): a stub. The form sends and keeps nothing. -->
     <section class="stub join" data-page="join" aria-labelledby="join-title" hidden>
-      <h1 id="join-title">Become a risk partner</h1>
-      <div class="join-layout">
-        <div class="join-intro">
+      <div class="join-hero">
+        <div class="join-hero-text">
+          <p class="join-eyebrow">For risk professionals</p>
+          <h1 id="join-title">Become a risk partner</h1>
           <p class="join-lead">Offer your risk expertise to companies that need it, on the terms you set.</p>
-          <ol class="join-steps">
-            <li>
-              <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:24px"></span></span>
-              <div><h2>Build your profile</h2><p>Add your experience, your industries and the areas you specialize in.</p></div>
-            </li>
-            <li>
-              <span class="stub-icon"><span class="icon" style="--icon:url(assets/profile-folder-open.svg);--s:24px"></span></span>
-              <div><h2>Set your services</h2><p>Offer consultations, a retainer or project work, each at your own rate.</p></div>
-            </li>
-            <li>
-              <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:24px"></span></span>
-              <div><h2>Hear from companies</h2><p>Companies search for partners like you and contact you about their projects.</p></div>
-            </li>
-          </ol>
+          <button class="contact join-cta" type="button">Apply to join</button>
+        </div>
+        <!-- A picture of what a partner gets: a card of their own, requests and contracts -->
+        <div class="join-art" aria-hidden="true">
+          <div class="join-preview">
+            <span class="join-preview-badge"><img src="assets/bolt.svg" alt="" width="14" height="16">New to business</span>
+            <div class="join-preview-head">
+              <span class="join-preview-photo"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:26px"></span></span>
+              <div>
+                <p class="join-preview-name">Your name</p>
+                <p class="join-preview-role">Your title and company</p>
+                <p class="join-preview-fact"><span class="icon" style="--icon:url(assets/desk-star.svg);--s:16px"></span>Your years of experience</p>
+              </div>
+            </div>
+            <ul class="join-preview-tags"><li>Your industries</li><li>Your specialties</li></ul>
+            <div class="join-preview-foot"><span class="join-preview-rate">Your rate</span><span class="join-preview-contact">Contact</span></div>
+          </div>
+          <span class="join-chip join-chip--request"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:18px"></span>New request</span>
+          <span class="join-chip join-chip--contract"><span class="icon" style="--icon:url(assets/profile-document-check.svg);--s:18px"></span>Contract signed</span>
+        </div>
+      </div>
+
+      <ol class="join-steps">
+        <li>
+          <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:24px"></span></span>
+          <div><p class="join-step">Step 1</p><h2>Build your profile</h2><p>Add your experience, your industries and the areas you specialize in.</p></div>
+        </li>
+        <li>
+          <span class="stub-icon"><span class="icon" style="--icon:url(assets/profile-folder-open.svg);--s:24px"></span></span>
+          <div><p class="join-step">Step 2</p><h2>Set your services</h2><p>Offer consultations, a retainer or project work, each at your own rate.</p></div>
+        </li>
+        <li>
+          <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:24px"></span></span>
+          <div><p class="join-step">Step 3</p><h2>Hear from companies</h2><p>Companies search for partners like you and contact you about their projects.</p></div>
+        </li>
+      </ol>
+
+      <div class="join-apply">
+        <div class="join-apply-text">
+          <h2>Apply to join</h2>
+          <p>Tell us who you are and what you do. We only ask for what goes on your profile.</p>
         </div>
         <div class="join-card">
-          <form class="join-form">
-            <h2>Apply to join</h2>
-            <label class="form-field"><span>Full name</span><input name="name" type="text" autocomplete="name" required></label>
-            <label class="form-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <form class="join-form" aria-label="Apply to join">
+            <div class="join-pair join-pair--even">
+              <label class="form-field"><span>Full name</span><input name="name" type="text" autocomplete="name" required></label>
+              <label class="form-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+            </div>
             <div class="join-pair">
               <label class="form-field"><span>Current title</span><input name="title" type="text" autocomplete="organization-title" required></label>
               <label class="form-field"><span>Years of experience</span><input name="years" type="number" min="0" max="60" inputmode="numeric" required></label>
