@@ -60,7 +60,8 @@ const DESIGN_PARTNERS = [
     title: "Financial Advisor",
     company: "Financial Growth Partners",
     years: 3,
-    location: "",
+    // A placeholder: the design gives him no location.
+    location: "Arlington, VA, USA",
     engagement: "",
     size: "",
     available: "",
@@ -70,6 +71,11 @@ const DESIGN_PARTNERS = [
     industry: "",
     badge: "new",
     photo: "assets/avatar-brian.png",
+    // Dummy work history, so his profile's Experience card is not empty.
+    experience: [
+      { title: "Financial Advisor", company: "Financial Growth Partners", years: 2 },
+      { title: "Finance Analyst", company: "Brightcart", years: 1 },
+    ],
   },
 ];
 

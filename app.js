@@ -760,6 +760,88 @@ function showProfile(partner) {
   profile.querySelector(".profile-reviews .pill--sample").hidden = partner.reviews.length === 0;
 }
 
+// ---------- Contracts: sample documents ----------
+// The agreements and the PDF builder are in contracts.js.
+const contractsList = document.querySelector(".contracts");
+const docDialog = document.querySelector(".doc-dialog");
+let openContract = null;
+
+contractsList.replaceChildren(
+  ...CONTRACTS.map((contract) => {
+    const open = el("button", "contract-open");
+    open.type = "button";
+    open.dataset.contract = contract.id;
+    const icon = el("span", "contract-icon");
+    icon.append(iconEl("assets/profile-document-check.svg", 24));
+    const text = el("span", "contract-text");
+    text.append(
+      el("span", "contract-title", contract.title),
+      el("span", "contract-meta", `${contract.partner.name} · ${contract.kind} agreement · PDF`),
+    );
+    open.append(icon, text);
+
+    const facts = el("span", "contract-facts");
+    facts.append(
+      el("span", `status status--${contract.status}`, CONTRACT_STATUS[contract.status]),
+      el("span", "contract-when", contract.when),
+    );
+
+    const download = el("button", "contract-download");
+    download.type = "button";
+    download.dataset.download = contract.id;
+    download.setAttribute("aria-label", `Download ${contract.title} (PDF)`);
+    download.append(iconEl("assets/profile-arrow-down-tray.svg", 16));
+
+    const row = el("li", "contract");
+    row.append(open, facts, download);
+    return row;
+  }),
+);
+
+function showContract(contract) {
+  openContract = contract;
+  const doc = contractDocument(contract);
+  docDialog.querySelector("#doc-title").textContent = contract.title;
+  docDialog.querySelector(".doc-file").textContent = `${contract.file} · with ${contract.partner.name}`;
+  const signatures = el("div", "doc-signatures");
+  signatures.append(...doc.signatures.map(([who, state]) => el("p", "doc-sign", `${who}: ${state}`)));
+  docDialog.querySelector(".doc-page").replaceChildren(
+    el("p", "doc-notice", doc.notice),
+    el("h3", "", doc.title),
+    el("p", "doc-sub", doc.subtitle),
+    ...doc.sections.flatMap(([heading, text], index) => [el("h4", "", `${index + 1}. ${heading}`), el("p", "", text)]),
+    el("h4", "", "Signatures"),
+    signatures,
+  );
+  docDialog.showModal();
+  docDialog.querySelector(".doc-scroll").scrollTop = 0;
+}
+
+// Saves the contract as a PDF file, built here in the browser: nothing is fetched or sent.
+function downloadContract(contract) {
+  const url = URL.createObjectURL(new Blob([contractPdf(contract)], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = contract.file;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+contractsList.addEventListener("click", (event) => {
+  const open = event.target.closest("[data-contract]");
+  const download = event.target.closest("[data-download]");
+  if (open) showContract(CONTRACTS.find((contract) => contract.id === open.dataset.contract));
+  if (download) downloadContract(CONTRACTS.find((contract) => contract.id === download.dataset.download));
+});
+docDialog.querySelector(".doc-download").addEventListener("click", () => downloadContract(openContract));
+docDialog.querySelector(".doc-close").addEventListener("click", () => docDialog.close());
+// A click on the dimmed page behind the viewer closes it.
+docDialog.addEventListener("click", (event) => {
+  if (event.target === docDialog) docDialog.close();
+});
+
 // ---------- Messages: a sample inbox ----------
 // Messaging isn't connected, so these conversations are made up, with made-up test partners.
 // `days` is how many days ago a message was "sent", so the inbox always looks recent.
@@ -907,6 +989,7 @@ function route() {
 
   if (openMenu) openMenu.close();
   if (dialog.open) dialog.close();
+  if (docDialog.open) docDialog.close();
   if (next !== "search") openFilters(false);
   if (view === "search" && next !== "search") searchScroll = window.scrollY;
   view = next;

@@ -222,13 +222,11 @@
 
     <!-- Contracts, Messages and Profile (your own account): stub pages with nothing behind them yet -->
     <section class="stub" data-page="contracts" aria-labelledby="contracts-title" hidden>
-      <h1 id="contracts-title">Contracts</h1>
-      <div class="stub-empty">
-        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:28px"></span></span>
-        <h2>No contracts yet</h2>
-        <p>When you hire a partner, the agreement, its status and its dates will show here.</p>
-        <a class="contact stub-action" href="#/">Find partners</a>
-      </div>
+      <h1 id="contracts-title">Contracts <span class="pill pill--sample" title="Made-up agreements with made-up partners">Sample</span></h1>
+      <!-- Sample agreements (contracts.js). Each opens in the document viewer below and
+           downloads as a PDF built in the browser. -->
+      <ul class="contracts"></ul>
+      <p class="contracts-note">These are sample documents with test partners. Nothing here is a real agreement.</p>
     </section>
     <section class="stub" data-page="messages" aria-labelledby="messages-title" hidden>
       <h1 id="messages-title">Messages <span class="pill pill--sample" title="Made-up conversations with made-up partners">Sample</span></h1>
@@ -367,6 +365,21 @@
     </div>
   </dialog>
 
+  <!-- Document viewer: a contract, read on screen, with a button to download it -->
+  <dialog class="doc-dialog" aria-labelledby="doc-title">
+    <header class="doc-bar">
+      <div class="doc-bar-text">
+        <h2 id="doc-title"></h2>
+        <p class="doc-file"></p>
+      </div>
+      <button class="doc-download" type="button"><span class="icon" style="--icon:url(assets/profile-arrow-down-tray.svg);--s:16px"></span>Download</button>
+      <button class="dialog-close doc-close" type="button" aria-label="Close">&times;</button>
+    </header>
+    <div class="doc-scroll" tabindex="0">
+      <article class="doc-page"></article>
+    </div>
+  </dialog>
+
   <!-- Phone tab bar -->
   <nav class="tabbar" aria-label="Sections">
     <a class="tab" href="#/" aria-current="page" data-view-link="search" data-focus-search>
@@ -458,6 +471,7 @@
   </template>
 
   <script src="partners.js" defer></script>
+  <script src="contracts.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
