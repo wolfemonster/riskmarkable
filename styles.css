@@ -614,7 +614,8 @@ body[data-view="favorites"] .title-search,
 body[data-view="profile"] .app > :not(.profile),
 body[data-view="contracts"] .app > :not(.stub),
 body[data-view="messages"] .app > :not(.stub),
-body[data-view="account"] .app > :not(.stub) { display: none; }
+body[data-view="account"] .app > :not(.stub),
+body[data-view="join"] .app > :not(.stub) { display: none; }
 body[data-view="favorites"] .title-favorites { display: inline; }
 body[data-view="profile"] .profile { display: block; }
 
@@ -673,6 +674,75 @@ body[data-view="profile"] .profile { display: block; }
   line-height: 20px;
   text-align: center;
 }
+
+/* Your account: who you are, your numbers, your requests and your contracts */
+.account-card,
+.dash-tile,
+.requests {
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 8px 4px var(--card-shadow);
+}
+.account-card { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 18px; padding: 20px; }
+.account-photo { flex: none; width: 72px; height: 94px; border-radius: 67px; object-fit: cover; }
+.account-who { flex: 1; min-width: 180px; }
+.account-name { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 32px; color: var(--heading); }
+.account-title { margin-top: 2px; color: var(--card-muted); }
+.account-facts { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--heading); }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; width: 100%; }
+.account-actions .contact { width: auto; padding: 0 24px; }
+.account-public,
+.panel-head a { font-size: 14px; font-weight: 600; color: var(--accent); }
+.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.dash-tile { display: flex; flex-direction: column; height: 100%; padding: 16px; }
+.dash-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+}
+.dash-num { margin-top: 12px; font-size: 28px; font-weight: 700; line-height: 34px; color: var(--heading); }
+.dash-label { font-weight: 600; line-height: 22px; color: var(--heading); }
+.dash-sub { font-size: 13px; line-height: 18px; color: var(--card-muted); }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 28px; }
+.panel-head h2 { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--heading); }
+.requests { margin-top: 12px; padding: 8px; }
+.requests .inbox-row { align-items: start; }
+.requests .status { align-self: flex-start; margin-top: 6px; }
+.account .contracts { margin-top: 12px; }
+.edit-form .form-actions { flex-wrap: wrap; }
+.edit-reset { margin-right: auto; color: var(--card-muted); }
+
+/* Become a risk partner: what it involves, and an application form that goes nowhere yet */
+.join-lead { max-width: 440px; margin-top: 8px; font-size: 18px; line-height: 27px; color: var(--heading); }
+.join-steps { margin-top: 24px; }
+.join-steps li { display: flex; align-items: flex-start; gap: 16px; }
+.join-steps li + li { margin-top: 20px; }
+.join-steps .stub-icon { flex: none; width: 48px; height: 48px; }
+.join-steps h2 { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--heading); }
+.join-steps p { max-width: 380px; margin-top: 2px; color: var(--card-muted); }
+.join-card {
+  margin-top: 28px;
+  padding: 24px 20px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 8px 4px var(--card-shadow);
+}
+.join-card h2 { font-size: 18px; font-weight: 600; line-height: 27px; color: var(--heading); outline: none; }
+.join-done > p { margin-top: 8px; }
+.join-pair { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 12px; }
+.form-field select { height: 46px; appearance: auto; }
+.join-services { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; border: 0; }
+.join-services legend { margin-bottom: 6px; padding: 0; font-size: 14px; line-height: 21px; color: var(--card-muted); }
+.join-check { position: relative; cursor: pointer; }
+.join-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.join-check span { display: block; padding: 0 16px; border-radius: 20px; line-height: 38px; white-space: nowrap; background: var(--field); color: var(--chip-label); }
+.join-check input:checked + span { background: var(--tag-bg); color: var(--tag-text); font-weight: 500; }
+.join-check input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Contracts: a list of documents, each opening in the document viewer */
 .contracts {
@@ -1056,6 +1126,7 @@ body[data-view="profile"] .profile { display: block; }
 .form-field { display: block; margin-top: 16px; }
 .form-field > span { display: block; font-size: 14px; line-height: 21px; color: var(--card-muted); }
 .form-field input,
+.form-field select,
 .form-field textarea {
   display: block;
   width: 100%;
@@ -1347,8 +1418,20 @@ body[data-view="profile"] .profile { display: block; }
   .stub { padding: 0; }
   .stub h1 { margin-top: 40px; font-size: 20px; line-height: 30px; }
   .stub-empty { margin-top: 20px; padding: 56px 24px 52px; border-radius: 16px; }
-  .stub-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .stub-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   .stub-links li + li { margin-top: 0; }
+
+  /* Your account */
+  .account-card { flex-wrap: nowrap; gap: 20px; margin-top: 20px; padding: 24px 28px; border-radius: 16px; }
+  .account-actions { flex-direction: column; align-items: flex-end; width: auto; margin-left: auto; }
+  .dash { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  .dash-tile { padding: 20px; border-radius: 16px; }
+  .requests { padding: 12px; border-radius: 16px; }
+  .account .stub-links { margin-top: 28px; }
+
+  /* Become a risk partner */
+  .join-lead { margin-top: 12px; font-size: 20px; line-height: 30px; }
+  .join-card { max-width: 560px; padding: 32px; border-radius: 16px; }
 
   /* Contracts: one line per document */
   .contracts { margin-top: 20px; padding: 12px; border-radius: 16px; }
@@ -1565,4 +1648,10 @@ body[data-view="profile"] .profile { display: block; }
 @media (min-width: 1024px) {
   .filters-body { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; }
   .filters section + section { margin-top: 0; }
+}
+
+/* Become a risk partner: the pitch on the left, the form on the right */
+@media (min-width: 1024px) {
+  .join-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 64px; align-items: start; margin-top: 12px; }
+  .join-card { margin-top: 0; }
 }

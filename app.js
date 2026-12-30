@@ -96,6 +96,40 @@ const initials = (name) =>
     .slice(0, 2)
     .join("");
 
+// ---------- Your account: saved profile edits ----------
+// There are no accounts yet, so the site acts as if Chris de Wolfe is signed in. Edits to his
+// profile are kept in this browser only and are applied here, before his card is built.
+const ME = PARTNERS.find((partner) => partner.id === "chris-de-wolfe");
+const PROFILE_KEY = "riskmarkable:profile";
+const ME_ORIGINAL = { ...ME };
+
+function loadProfile() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY));
+    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+// Puts the original profile back, then lays the edits over it. Only well-formed values count.
+function applyProfile(edits) {
+  Object.assign(ME, ME_ORIGINAL);
+  const text = (value) => (typeof value === "string" ? value.trim().slice(0, 200) : "");
+  if (text(edits.name)) ME.name = text(edits.name);
+  if (text(edits.title)) ME.title = ME.profileTitle = text(edits.title);
+  if (text(edits.company)) ME.company = text(edits.company);
+  if (typeof edits.location === "string") ME.location = text(edits.location);
+  if (typeof edits.blurb === "string") ME.blurb = text(edits.blurb);
+  if (Number.isInteger(edits.years) && edits.years >= 0 && edits.years <= 70) ME.years = edits.years;
+  if (Array.isArray(edits.tags)) {
+    const tags = edits.tags.map(text).filter(Boolean).slice(0, 8);
+    ME.tags = ME.profileTags = tags;
+  }
+  ME.place = (ME.location.match(/^[^,]+, [A-Z]{2}/) || [""])[0];
+}
+applyProfile(loadProfile());
+
 function buildCard(partner, index) {
   const item = template.content.firstElementChild.cloneNode(true);
 
@@ -762,41 +796,40 @@ function showProfile(partner) {
 
 // ---------- Contracts: sample documents ----------
 // The agreements and the PDF builder are in contracts.js.
-const contractsList = document.querySelector(".contracts");
+const contractsList = document.querySelector('[data-page="contracts"] .contracts');
 const docDialog = document.querySelector(".doc-dialog");
 let openContract = null;
 
-contractsList.replaceChildren(
-  ...CONTRACTS.map((contract) => {
-    const open = el("button", "contract-open");
-    open.type = "button";
-    open.dataset.contract = contract.id;
-    const icon = el("span", "contract-icon");
-    icon.append(iconEl("assets/profile-document-check.svg", 24));
-    const text = el("span", "contract-text");
-    text.append(
-      el("span", "contract-title", contract.title),
-      el("span", "contract-meta", `${contract.partner.name} · ${contract.kind} agreement · PDF`),
-    );
-    open.append(icon, text);
+function contractRow(contract) {
+  const open = el("button", "contract-open");
+  open.type = "button";
+  open.dataset.contract = contract.id;
+  const icon = el("span", "contract-icon");
+  icon.append(iconEl("assets/profile-document-check.svg", 24));
+  const text = el("span", "contract-text");
+  text.append(
+    el("span", "contract-title", contract.title),
+    el("span", "contract-meta", `${contract.partner.name} · ${contract.kind} agreement · PDF`),
+  );
+  open.append(icon, text);
 
-    const facts = el("span", "contract-facts");
-    facts.append(
-      el("span", `status status--${contract.status}`, CONTRACT_STATUS[contract.status]),
-      el("span", "contract-when", contract.when),
-    );
+  const facts = el("span", "contract-facts");
+  facts.append(
+    el("span", `status status--${contract.status}`, CONTRACT_STATUS[contract.status]),
+    el("span", "contract-when", contract.when),
+  );
 
-    const download = el("button", "contract-download");
-    download.type = "button";
-    download.dataset.download = contract.id;
-    download.setAttribute("aria-label", `Download ${contract.title} (PDF)`);
-    download.append(iconEl("assets/profile-arrow-down-tray.svg", 16));
+  const download = el("button", "contract-download");
+  download.type = "button";
+  download.dataset.download = contract.id;
+  download.setAttribute("aria-label", `Download ${contract.title} (PDF)`);
+  download.append(iconEl("assets/profile-arrow-down-tray.svg", 16));
 
-    const row = el("li", "contract");
-    row.append(open, facts, download);
-    return row;
-  }),
-);
+  const row = el("li", "contract");
+  row.append(open, facts, download);
+  return row;
+}
+contractsList.replaceChildren(...CONTRACTS.map(contractRow));
 
 function showContract(contract) {
   openContract = contract;
@@ -829,12 +862,14 @@ function downloadContract(contract) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-contractsList.addEventListener("click", (event) => {
+// Rows open the document or download it, on the Contracts page and on the account page.
+function onContractClick(event) {
   const open = event.target.closest("[data-contract]");
   const download = event.target.closest("[data-download]");
   if (open) showContract(CONTRACTS.find((contract) => contract.id === open.dataset.contract));
   if (download) downloadContract(CONTRACTS.find((contract) => contract.id === download.dataset.download));
-});
+}
+contractsList.addEventListener("click", onContractClick);
 docDialog.querySelector(".doc-download").addEventListener("click", () => downloadContract(openContract));
 docDialog.querySelector(".doc-close").addEventListener("click", () => docDialog.close());
 // A click on the dimmed page behind the viewer closes it.
@@ -955,8 +990,168 @@ inboxList.addEventListener("click", (event) => {
   if (row) openThread(row.dataset.thread);
 });
 inbox.querySelector(".thread-back").addEventListener("click", () => openThread(null));
+// Where the list and the conversation sit side by side, the newest conversation is open from
+// the start, so the right side is never blank. Phones show one at a time and start on the list.
+const sideBySide = window.matchMedia("(min-width: 768px)");
+function openFirstThread() {
+  if (sideBySide.matches && !openThreadId) openThread(THREADS[0].id);
+}
+sideBySide.addEventListener("change", () => {
+  if (view === "messages") openFirstThread();
+});
 inbox.querySelector(".thread-compose").addEventListener("submit", (event) => event.preventDefault());
 paintInbox();
+
+// ---------- Your account: a dashboard and the profile editor ----------
+const account = document.querySelector(".account");
+const requestsList = account.querySelector(".requests");
+const accountContracts = account.querySelector(".account-contracts");
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+
+function paintAccount() {
+  account.querySelector(".account-photo").src = ME.photo;
+  account.querySelector(".account-name").textContent = ME.name;
+  account.querySelector(".account-title").textContent = `${ME.profileTitle || ME.title} · ${ME.company}`;
+  account.querySelector(".account-facts").textContent = [ME.location, `${plural(ME.years, "year")} of experience`]
+    .filter(Boolean)
+    .join(" · ");
+
+  // A request is a conversation you started with a partner; it needs a reply when they spoke last.
+  const needReply = THREADS.filter((thread) => !thread.messages[thread.messages.length - 1].me);
+  const unread = THREADS.filter((thread) => thread.unread).length;
+  const live = CONTRACTS.filter((contract) => contract.status === "active").length;
+  const unsigned = CONTRACTS.filter((contract) => contract.status === "awaiting").length;
+  const numbers = {
+    requests: [THREADS.length, needReply.length ? `${needReply.length} need a reply` : "All answered"],
+    contracts: [CONTRACTS.length, `${live} active · ${unsigned} to sign`],
+    unread: [unread, unread ? "In your inbox" : "All caught up"],
+    favorites: [favorites.size, favorites.size ? "Saved partners" : "None saved yet"],
+  };
+  Object.entries(numbers).forEach(([key, [count, note]]) => {
+    account.querySelector(`[data-dash="${key}"]`).textContent = count;
+    account.querySelector(`[data-dash-sub="${key}"]`).textContent = note;
+  });
+
+  requestsList.replaceChildren(
+    ...THREADS.map((thread) => {
+      const last = thread.messages[thread.messages.length - 1];
+      const contract = CONTRACTS.find((c) => c.partner === thread.partner);
+      const row = el("button", `inbox-row${thread.unread ? " is-unread" : ""}`);
+      row.type = "button";
+      row.dataset.request = thread.id;
+      const photo = el("img", "inbox-photo");
+      photo.src = thread.partner.photo;
+      photo.alt = "";
+      const text = el("span", "inbox-text");
+      text.append(
+        el("span", "inbox-name", contract ? contract.title : thread.partner.name),
+        el("span", "inbox-snippet", `${thread.partner.name} · ${last.me ? "You: " : ""}${last.text}`),
+        el("span", `status${last.me ? "" : " status--awaiting"}`, last.me ? "Waiting for a reply" : "Reply needed"),
+      );
+      const side = el("span", "inbox-side");
+      side.append(el("span", "inbox-when", last.days === 0 ? last.time : dayLabel(last.days)));
+      if (thread.unread) {
+        const dot = el("span", "inbox-dot");
+        dot.setAttribute("aria-label", "Unread");
+        side.append(dot);
+      }
+      row.append(photo, text, side);
+      const item = el("li");
+      item.append(row);
+      return item;
+    }),
+  );
+  accountContracts.replaceChildren(...CONTRACTS.slice(0, 3).map(contractRow));
+}
+
+// A request opens its conversation in Messages.
+requestsList.addEventListener("click", (event) => {
+  const row = event.target.closest("[data-request]");
+  if (!row) return;
+  openThread(row.dataset.request);
+  location.hash = "#/messages";
+});
+accountContracts.addEventListener("click", onContractClick);
+
+const editDialog = document.querySelector(".edit-dialog");
+const editForm = editDialog.querySelector(".edit-form");
+// What the form shows for a profile: the same words the account and the public profile show.
+const profileFields = (who) => ({
+  name: who.name,
+  title: who.profileTitle || who.title,
+  company: who.company,
+  years: who.years,
+  location: who.location,
+  blurb: who.blurb,
+  tags: (who.profileTags || who.tags).join(", "),
+});
+
+account.querySelector(".account-edit").addEventListener("click", () => {
+  Object.entries(profileFields(ME)).forEach(([name, value]) => (editForm.elements[name].value = value));
+  editDialog.showModal();
+});
+
+// Applies a set of edits everywhere Chris shows: the account page and his card (his public
+// profile is painted afresh each time it opens).
+function saveProfile(edits) {
+  try {
+    if (Object.keys(edits).length) localStorage.setItem(PROFILE_KEY, JSON.stringify(edits));
+    else localStorage.removeItem(PROFILE_KEY);
+  } catch {
+    // Private windows can refuse storage; the edits still show until the page closes.
+  }
+  applyProfile(edits);
+  const index = items.findIndex((item) => item.partner === ME);
+  const card = buildCard(ME, items[index].order);
+  items[index].replaceWith(card);
+  items[index] = card;
+  paintFavorites();
+  applyFilters();
+  paintAccount();
+}
+
+editForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const original = profileFields(ME_ORIGINAL);
+  const typed = Object.fromEntries(Object.keys(original).map((name) => [name, editForm.elements[name].value.trim()]));
+  // Keep only what differs from the original profile.
+  const edits = {};
+  Object.keys(original).forEach((name) => {
+    if (typed[name] === String(original[name])) return;
+    if (name === "years") edits.years = Number(typed.years);
+    else if (name === "tags") edits.tags = typed.tags.split(",").map((tag) => tag.trim()).filter(Boolean);
+    else edits[name] = typed[name];
+  });
+  saveProfile(edits);
+  editDialog.close();
+});
+editDialog.querySelector(".edit-reset").addEventListener("click", () => {
+  saveProfile({});
+  editDialog.close();
+});
+editDialog.addEventListener("click", (event) => {
+  if (event.target === editDialog || event.target.closest("[data-close-edit]")) editDialog.close();
+});
+
+// ---------- Become a risk partner (a stub) ----------
+// Applications are not open: submitting clears the form and says so. Nothing is sent or kept.
+const joinForm = document.querySelector(".join-form");
+const joinDone = document.querySelector(".join-done");
+function showJoinForm() {
+  joinForm.hidden = false;
+  joinDone.hidden = true;
+}
+joinForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  joinForm.reset();
+  joinForm.hidden = true;
+  joinDone.hidden = false;
+  joinDone.querySelector("h2").focus();
+});
+joinDone.querySelector(".join-again").addEventListener("click", () => {
+  showJoinForm();
+  joinForm.querySelector("input").focus();
+});
 
 // ---------- Pages ----------
 
@@ -967,8 +1162,15 @@ const PAGES = {
   "#/contracts": "contracts",
   "#/messages": "messages",
   "#/profile": "account",
+  "#/become-a-partner": "join",
 };
-const PAGE_TITLES = { favorites: "Favorites", contracts: "Contracts", messages: "Messages", account: "Profile" };
+const PAGE_TITLES = {
+  favorites: "Favorites",
+  contracts: "Contracts",
+  messages: "Messages",
+  account: "Profile",
+  join: "Become a risk partner",
+};
 // The list page a profile's "Back" link returns to, and how far down the search page was.
 let listView = "search";
 let searchScroll = 0;
@@ -990,6 +1192,7 @@ function route() {
   if (openMenu) openMenu.close();
   if (dialog.open) dialog.close();
   if (docDialog.open) docDialog.close();
+  if (editDialog.open) editDialog.close();
   if (next !== "search") openFilters(false);
   if (view === "search" && next !== "search") searchScroll = window.scrollY;
   view = next;
@@ -1003,6 +1206,9 @@ function route() {
     else link.removeAttribute("aria-current");
   });
   document.querySelectorAll(".stub").forEach((stub) => (stub.hidden = stub.dataset.page !== view));
+  if (view === "messages") openFirstThread();
+  if (view === "account") paintAccount();
+  if (view !== "join") showJoinForm();
 
   if (view === "profile") {
     showProfile(partner);

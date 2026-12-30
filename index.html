@@ -38,7 +38,7 @@
         <span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:18px"></span><span class="nav-text">Messages</span>
       </a>
     </nav>
-    <a class="header-link" aria-disabled="true">Become a risk partner</a>
+    <a class="header-link" href="#/become-a-partner" data-view-link="join">Become a risk partner</a>
     <a class="menu" href="#/profile" data-view-link="account" aria-label="Your profile">
       <span class="icon" style="--icon:url(assets/desk-menu.svg);--s:20px"></span>
       <span class="menu-user"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:18px"></span></span>
@@ -259,19 +259,116 @@
         </div>
       </div>
     </section>
-    <section class="stub" data-page="account" aria-labelledby="account-title" hidden>
-      <h1 id="account-title">Profile</h1>
-      <div class="stub-empty">
-        <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:28px"></span></span>
-        <h2>You're not signed in</h2>
-        <p>Accounts aren't built yet. Your name, company and project details will show here.</p>
-        <a class="contact stub-action" href="#/">Find partners</a>
+    <!-- Your account (#/profile): a sample, signed in as Chris de Wolfe. Filled in by app.js. -->
+    <section class="stub account" data-page="account" aria-labelledby="account-title" hidden>
+      <h1 id="account-title">Profile <span class="pill pill--sample" title="A sample account: signing in isn't built yet">Sample</span></h1>
+      <div class="account-card">
+        <img class="account-photo" alt="" width="72" height="94">
+        <div class="account-who">
+          <h2 class="account-name"></h2>
+          <p class="account-title"></p>
+          <p class="account-facts"></p>
+        </div>
+        <div class="account-actions">
+          <button class="contact account-edit" type="button">Edit profile</button>
+          <a class="account-public" href="#/partner/chris-de-wolfe">View public profile</a>
+        </div>
       </div>
-      <ul class="stub-links">
-        <li><a href="#/favorites"><span class="icon" style="--icon:url(assets/heart.svg);--s:20px"></span><span>Favorites</span><span class="fav-count" hidden></span></a></li>
-        <li><a href="#/contracts"><span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:20px"></span><span>Contracts</span></a></li>
-        <li><a href="#/messages"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:20px"></span><span>Messages</span></a></li>
+
+      <ul class="dash" aria-label="Your activity">
+        <li><a class="dash-tile" href="#/messages">
+          <span class="dash-icon"><span class="icon" style="--icon:url(assets/contact.svg);--s:20px"></span></span>
+          <span class="dash-num" data-dash="requests"></span><span class="dash-label">Requests</span><span class="dash-sub" data-dash-sub="requests"></span>
+        </a></li>
+        <li><a class="dash-tile" href="#/contracts">
+          <span class="dash-icon"><span class="icon" style="--icon:url(assets/nav-clipboard-light.svg);--s:20px"></span></span>
+          <span class="dash-num" data-dash="contracts"></span><span class="dash-label">Contracts</span><span class="dash-sub" data-dash-sub="contracts"></span>
+        </a></li>
+        <li><a class="dash-tile" href="#/messages">
+          <span class="dash-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:20px"></span></span>
+          <span class="dash-num" data-dash="unread"></span><span class="dash-label">Unread messages</span><span class="dash-sub" data-dash-sub="unread"></span>
+        </a></li>
+        <li><a class="dash-tile" href="#/favorites">
+          <span class="dash-icon"><span class="icon" style="--icon:url(assets/heart.svg);--s:20px"></span></span>
+          <span class="dash-num" data-dash="favorites"></span><span class="dash-label">Favorites</span><span class="dash-sub" data-dash-sub="favorites"></span>
+        </a></li>
       </ul>
+
+      <div class="panel-head"><h2 id="requests-title">Your requests</h2><a href="#/messages">Open inbox</a></div>
+      <ul class="requests" aria-labelledby="requests-title"></ul>
+
+      <div class="panel-head"><h2 id="account-contracts-title">Your contracts</h2><a href="#/contracts">See all</a></div>
+      <ul class="contracts account-contracts" aria-labelledby="account-contracts-title"></ul>
+
+      <ul class="stub-links">
+        <li><a href="#/become-a-partner"><span class="icon" style="--icon:url(assets/desk-users.svg);--s:20px"></span><span>Become a risk partner</span></a></li>
+      </ul>
+    </section>
+
+    <!-- Become a risk partner (#/become-a-partner): a stub. The form sends and keeps nothing. -->
+    <section class="stub join" data-page="join" aria-labelledby="join-title" hidden>
+      <h1 id="join-title">Become a risk partner</h1>
+      <div class="join-layout">
+        <div class="join-intro">
+          <p class="join-lead">Offer your risk expertise to companies that need it, on the terms you set.</p>
+          <ol class="join-steps">
+            <li>
+              <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-user-light.svg);--s:24px"></span></span>
+              <div><h2>Build your profile</h2><p>Add your experience, your industries and the areas you specialize in.</p></div>
+            </li>
+            <li>
+              <span class="stub-icon"><span class="icon" style="--icon:url(assets/profile-folder-open.svg);--s:24px"></span></span>
+              <div><h2>Set your services</h2><p>Offer consultations, a retainer or project work, each at your own rate.</p></div>
+            </li>
+            <li>
+              <span class="stub-icon"><span class="icon" style="--icon:url(assets/nav-message-light.svg);--s:24px"></span></span>
+              <div><h2>Hear from companies</h2><p>Companies search for partners like you and contact you about their projects.</p></div>
+            </li>
+          </ol>
+        </div>
+        <div class="join-card">
+          <form class="join-form">
+            <h2>Apply to join</h2>
+            <label class="form-field"><span>Full name</span><input name="name" type="text" autocomplete="name" required></label>
+            <label class="form-field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+            <div class="join-pair">
+              <label class="form-field"><span>Current title</span><input name="title" type="text" autocomplete="organization-title" required></label>
+              <label class="form-field"><span>Years of experience</span><input name="years" type="number" min="0" max="60" inputmode="numeric" required></label>
+            </div>
+            <label class="form-field"><span>Main industry</span>
+              <select name="industry" required>
+                <option value="">Choose one</option>
+                <option>Hospitality</option>
+                <option>Product</option>
+                <option>Consumer</option>
+                <option>Aviation</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <fieldset class="join-services">
+              <legend>Services you offer</legend>
+              <label class="join-check"><input type="checkbox" name="services" value="consulting"><span>Risk Consulting</span></label>
+              <label class="join-check"><input type="checkbox" name="services" value="asset"><span>Asset Protection</span></label>
+              <label class="join-check"><input type="checkbox" name="services" value="compliance"><span>Regulation Compliance</span></label>
+              <label class="join-check"><input type="checkbox" name="services" value="mitigation"><span>Mitigation Planning</span></label>
+              <label class="join-check"><input type="checkbox" name="services" value="insurance"><span>Insurance</span></label>
+            </fieldset>
+            <label class="form-field"><span>Tell us about your work</span><textarea name="about" rows="4"></textarea></label>
+            <p class="form-note">Preview only: applications aren't open yet, so nothing is sent or saved.</p>
+            <div class="form-actions">
+              <button class="contact" type="submit">Submit application</button>
+            </div>
+          </form>
+          <div class="join-done" hidden>
+            <h2 tabindex="-1">Nothing was sent</h2>
+            <p>Applications aren't open yet. This form is a preview, so what you typed was not sent or saved.</p>
+            <div class="form-actions">
+              <button class="button-quiet join-again" type="button">Back to the form</button>
+              <a class="contact" href="#/">Find partners</a>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Partner profile (#/partner/<id>): a first stub, filled in by app.js -->
@@ -363,6 +460,29 @@
         <button class="contact" type="button" data-close-dialog>Close</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- Edit your profile: kept in this browser only, since there are no accounts yet -->
+  <dialog class="contact-dialog edit-dialog" aria-labelledby="edit-title">
+    <button class="dialog-close" type="button" aria-label="Close" data-close-edit>&times;</button>
+    <form class="edit-form">
+      <h2 id="edit-title">Edit profile</h2>
+      <label class="form-field"><span>Name</span><input name="name" type="text" required></label>
+      <label class="form-field"><span>Title</span><input name="title" type="text" required></label>
+      <div class="join-pair">
+        <label class="form-field"><span>Company</span><input name="company" type="text" required></label>
+        <label class="form-field"><span>Years of experience</span><input name="years" type="number" min="0" max="70" inputmode="numeric" required></label>
+      </div>
+      <label class="form-field"><span>Location</span><input name="location" type="text"></label>
+      <label class="form-field"><span>About</span><textarea name="blurb" rows="2"></textarea></label>
+      <label class="form-field"><span>Industries &amp; specialties, separated by commas</span><input name="tags" type="text"></label>
+      <p class="form-note">Sample account: changes are kept in this browser only and are not sent anywhere.</p>
+      <div class="form-actions">
+        <button class="button-quiet edit-reset" type="button">Reset to original</button>
+        <button class="button-quiet" type="button" data-close-edit>Cancel</button>
+        <button class="contact" type="submit">Save changes</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Document viewer: a contract, read on screen, with a button to download it -->
